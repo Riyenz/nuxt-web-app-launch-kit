@@ -35,7 +35,7 @@ child.on('error', function onError(error) {
   process.exit(1)
 })
 
-child.on('close', function onClose(code) {
+child.on('close', function onClose(code, signal) {
   const seconds = ((Date.now() - started) / 1000).toFixed(1)
 
   if (code === 0) {
@@ -43,7 +43,9 @@ child.on('close', function onClose(code) {
     process.exit(0)
   }
 
-  process.stdout.write(`✗ ${label} failed (exit ${code}, ${seconds}s) — output below:\n`)
+  // A child killed by a signal has no exit code, and process.exit(null) would exit 0.
+  const reason = signal ? `killed by ${signal}` : `exit ${code}`
+  process.stdout.write(`✗ ${label} failed (${reason}, ${seconds}s) — output below:\n`)
   process.stdout.write(Buffer.concat(chunks))
-  process.exit(code)
+  process.exit(code ?? 1)
 })

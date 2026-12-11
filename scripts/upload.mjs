@@ -6,7 +6,9 @@
 // generated file is on a phone and cannot open a local path.
 //
 // Every run first deletes files older than MAX_AGE_DAYS: Blob has no expiry, and a
-// Hobby store's 1 GB cap fills up quickly with review videos.
+// Hobby store's 1 GB cap fills up quickly with review videos. Uploads go under PREFIX,
+// and only PREFIX is listed and pruned: BLOB_READ_WRITE_TOKEN is also the default name
+// of an app's own Blob store token, and that store's files must never be touched.
 //
 // Usage: pnpm upload <file> [more files ...]
 //        pnpm upload --prune    (only delete the old files)
@@ -17,6 +19,7 @@ import { del, list } from '@vercel/blob'
 
 const BLOB_URL = /https:\/\/\S+\.public\.blob\.vercel-storage\.com\/\S+/
 const MAX_AGE_DAYS = 7
+const PREFIX = 'pnpm-upload-review/'
 const DELETE_BATCH_SIZE = 100
 
 function readToken() {
@@ -56,7 +59,7 @@ function uploadFile(file, token) {
   process.stdout.write(`  ↑ ${basename(file)} (${formatSize(statSync(file).size)}) … `)
   const result = spawnSync(
     'vercel',
-    ['blob', 'put', file, '--access', 'public', '--add-random-suffix', 'true', '--rw-token', token],
+    ['blob', 'put', file, '--pathname', `${PREFIX}${basename(file)}`, '--access', 'public', '--add-random-suffix', 'true', '--rw-token', token],
     { encoding: 'utf8' }
   )
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
@@ -74,7 +77,7 @@ async function listAllBlobs(token) {
   const blobs = []
   let cursor
   do {
-    const page = await list({ token, cursor, limit: 1000 })
+    const page = await list({ token, cursor, limit: 1000, prefix: PREFIX })
     blobs.push(...page.blobs)
     cursor = page.hasMore ? page.cursor : undefined
   } while (cursor)
@@ -93,7 +96,7 @@ async function deleteExpiredBlobs(token) {
     await del(batch.map(blob => blob.url), { token })
   }
   const freed = expired.reduce((total, blob) => total + blob.size, 0)
-  console.log(`  🗑 deleted ${expired.length} files older than ${MAX_AGE_DAYS} days (${formatSize(freed)})`)
+  console.log(`  🗑 deleted ${expired.length} files in ${PREFIX} older than ${MAX_AGE_DAYS} days (${formatSize(freed)})`)
 }
 
 const isPruneOnly = process.argv.includes('--prune')

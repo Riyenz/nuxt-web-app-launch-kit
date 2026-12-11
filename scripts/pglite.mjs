@@ -35,7 +35,7 @@ function run(command, args, extraEnv = {}) {
     stdio: 'inherit',
     env: { ...process.env, ...extraEnv }
   })
-  child.on('exit', code => process.exit(code ?? 0))
+  child.on('exit', code => process.exit(code ?? 1))
   child.on('error', (error) => {
     console.error(error.message)
     process.exit(1)

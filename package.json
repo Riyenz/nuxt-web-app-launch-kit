@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "bootstrap": "pnpm install && pnpm setup:env && pnpm exec prisma generate",
-    "setup:env": "dotenvx decrypt -f .env.example --stdout > .env",
+    "setup:env": "test -f .env || dotenvx decrypt -f .env.example --stdout > .env",
     "env:sync": "node scripts/env-sync.mjs",
     "env:check": "node scripts/env-check.mjs",
     "build": "nuxt build",

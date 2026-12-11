@@ -16,20 +16,24 @@ if [ ! -f .env ]; then
   exit 1
 fi
 
-declare -A env_vars
-while IFS= read -r line; do
-  trimmed="${line#"${line%%[![:space:]]*}"}"
-  [[ -z "$trimmed" || "$trimmed" == \#* ]] && continue
-  if [[ "$trimmed" =~ ^([^=]+)=(.*)$ ]]; then
-    key="${BASH_REMATCH[1]}"
-    value="${BASH_REMATCH[2]}"
-    value="${value%\"}"
-    value="${value#\"}"
-    value="${value%\'}"
-    value="${value#\'}"
-    env_vars["$key"]="$value"
-  fi
-done < .env
+# Print the value .env assigns to $1, with surrounding quotes removed. A later line wins.
+# No associative arrays: macOS ships bash 3.2, which has none.
+env_value() {
+  local wanted="$1" found="" line trimmed value
+  while IFS= read -r line || [ -n "$line" ]; do
+    trimmed="${line#"${line%%[![:space:]]*}"}"
+    [[ -z "$trimmed" || "$trimmed" == \#* ]] && continue
+    if [[ "$trimmed" =~ ^([^=]+)=(.*)$ ]] && [ "${BASH_REMATCH[1]}" = "$wanted" ]; then
+      value="${BASH_REMATCH[2]}"
+      value="${value%\"}"
+      value="${value#\"}"
+      value="${value%\'}"
+      value="${value#\'}"
+      found="$value"
+    fi
+  done < .env
+  printf '%s' "$found"
+}
 
 # The build and e2e jobs sign in to Clerk, and preview-db.yml deletes a Neon branch when a
 # pull request closes. Nothing else in CI needs a secret: the Vercel build reads its own
@@ -48,10 +52,11 @@ synced=0
 skipped=0
 
 for secret in "${SECRETS[@]}"; do
-  value="${env_vars[$secret]:-}"
+  value="$(env_value "$secret")"
   if [ -n "$value" ]; then
     printf "  Setting %-30s" "$secret..."
-    gh secret set "$secret" --body "$value"
+    # On stdin, not --body: a command-line argument is visible to every process on the machine.
+    printf '%s' "$value" | gh secret set "$secret"
     echo "done"
     ((synced++)) || true
   else
