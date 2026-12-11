@@ -4,9 +4,11 @@ import { defineConfig, env } from 'prisma/config'
 
 // Neon's pooled (PgBouncer) endpoint can't reliably acquire the Postgres
 // advisory lock that Prisma Migrate takes, which surfaces as P1002 timeouts.
-// Migrations must run against the direct (unpooled) endpoint instead. Prefer an
-// explicit DIRECT_URL, but fall back to deriving it from DATABASE_URL by
-// dropping the "-pooler" host segment so older .env files keep working.
+// Prisma 7's config has no separate `directUrl`: every CLI command connects to
+// `datasource.url`, and the app builds its own runtime connection from
+// DATABASE_URL (app/lib/db-adapter.ts). So `url` here is the direct (unpooled)
+// endpoint. Prefer an explicit DIRECT_URL, but fall back to deriving it from
+// DATABASE_URL by dropping the "-pooler" host segment.
 // `||` rather than `??`: .env.example ships DIRECT_URL empty, and an empty
 // string is not nullish — it would otherwise become the direct URL.
 const directUrl = process.env.DIRECT_URL || process.env.DATABASE_URL?.replace('-pooler', '')
@@ -17,8 +19,7 @@ export default defineConfig({
     path: 'prisma/migrations'
   },
   datasource: {
-    url: env('DATABASE_URL'),
-    directUrl: directUrl ?? env('DIRECT_URL'),
+    url: directUrl ?? env('DATABASE_URL'),
     // Local PGlite servers ship a second database for migrate's shadow, so
     // `migrate dev` can author migrations without reaching for Neon. Neon and
     // CI leave this unset and let Prisma provision a shadow database itself.

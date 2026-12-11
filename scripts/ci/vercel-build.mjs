@@ -7,11 +7,9 @@
 // build are spawned from here rather than chained in vercel.json.
 
 import { spawnSync } from 'node:child_process'
-import { getConnectionString, resolvePreviewBranch } from './preview-branch.mjs'
-
-// A push to develop deploys the shared development database on purpose. It is also the
-// only writer of that database now that migrations run inside this build.
-const SHARED_DATABASE_REFS = ['develop']
+// A push to develop deploys the shared development database on purpose (SHARED_DATABASE_REFS).
+// It is also the only writer of that database now that migrations run inside this build.
+import { SHARED_DATABASE_REFS, getConnectionString, resolvePreviewBranch } from './preview-branch.mjs'
 
 function getRequiredEnv(name) {
   const value = process.env[name]
@@ -73,8 +71,14 @@ async function main() {
     throw new Error('Could not resolve a DATABASE_URL for this build')
   }
 
-  // prisma.config.ts reads this on load, and migrate deploy runs against it.
+  // prisma.config.ts reads these on load, and migrate deploy runs against DIRECT_URL when it
+  // is set. Outside production it must follow the database this build resolved: a stored
+  // DIRECT_URL shared across environments would otherwise send a preview's migrations to it.
   process.env.DATABASE_URL = databaseUrl
+
+  if (process.env.VERCEL_ENV !== 'production') {
+    process.env.DIRECT_URL = databaseUrl.replace('-pooler', '')
+  }
 
   // Only a branch this build created is baked into the deployment. Production and the `develop`
   // preview keep their stored variable, so the production password never enters the build output
@@ -83,9 +87,11 @@ async function main() {
     process.env.PREVIEW_DATABASE_URL = databaseUrl
   }
 
+  // Build before migrating: a build that fails must leave the database on the schema the
+  // live deployment still expects.
   run('prisma', ['generate'])
-  run('node', ['scripts/ci/deploy-migrate.mjs'])
   run('nuxt', ['build'])
+  run('node', ['scripts/ci/deploy-migrate.mjs'])
 }
 
 main().catch((error) => {

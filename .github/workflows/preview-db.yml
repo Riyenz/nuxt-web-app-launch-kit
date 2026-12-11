@@ -5,32 +5,39 @@ name: preview-db
 # Vercel about 80 seconds after the build had already started, which is why a first push read
 # the shared fallback and why two processes once migrated the same branch at the same time.
 #
-# This workflow only releases a slot when a pull request closes. There is no scheduled sweep:
-# nothing deletes a database on a timer or to make room. A branch pushed without a pull request
-# keeps its database until somebody removes it in the Neon console, and when all the slots are
-# taken the next build fails and names what is holding them.
+# This workflow releases a slot when a pull request closes, whatever its base branch, and when a
+# git branch is deleted, which also covers a branch pushed without a pull request. A merge that
+# deletes its branch fires both; the second finds nothing to delete. There is no scheduled sweep:
+# nothing deletes a database on a timer or to make room. When all the slots are taken the next
+# build fails and names what is holding them. GitHub runs a `delete` workflow only from the
+# copy of this file on the default branch.
 
 on:
   pull_request:
-    branches:
-      - develop
-      - master
     types:
       - closed
+  delete:
 
+permissions:
+  contents: read
+
+# Keyed on the git branch, so the close and the delete of one branch run one after the other.
 concurrency:
-  group: preview-db-${{ github.event.pull_request.number }}
+  group: preview-db-${{ github.event.pull_request.head.ref || github.event.ref }}
   cancel-in-progress: false
 
 jobs:
   release-slot:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      (github.event_name == 'delete' && github.event.ref_type == 'branch')
+      || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 5
     env:
       NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      # Set this repository variable when Vercel's NEON_PARENT_BRANCH is not `development`.
+      NEON_PARENT_BRANCH: ${{ vars.NEON_PARENT_BRANCH }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,14 +53,15 @@ jobs:
       # ref but not the pull request number. Both sides must derive the name the same way.
       - name: Delete the preview database
         env:
-          GIT_BRANCH: ${{ github.event.pull_request.head.ref }}
+          GIT_BRANCH: ${{ github.event.pull_request.head.ref || github.event.ref }}
         run: |
           node --input-type=module -e "
           import { deletePreviewBranch } from './scripts/ci/preview-branch.mjs'
           const name = await deletePreviewBranch(
             process.env.NEON_PROJECT_ID,
             process.env.NEON_API_KEY,
-            process.env.GIT_BRANCH
+            process.env.GIT_BRANCH,
+            process.env.NEON_PARENT_BRANCH || 'development'
           )
           console.log(name ? \`Deleted preview database \"\${name}\"\` : 'No preview database to delete')
           "

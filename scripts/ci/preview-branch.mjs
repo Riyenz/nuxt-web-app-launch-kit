@@ -14,8 +14,18 @@ export const BRANCH_LIMIT = 10
 // created outside preview deploys, and `local-` for a hand-made branch.
 export const RESERVED_PREFIXES = ['sw-', 'local-']
 
+// Git refs that deploy against the stored, shared development database. The build never
+// creates a branch for them and the cleanup never deletes one.
+export const SHARED_DATABASE_REFS = ['develop']
+
 export function isPreviewBranchName(name) {
   return !PERMANENT_BRANCHES.includes(name) && !RESERVED_PREFIXES.some(prefix => name.startsWith(prefix))
+}
+
+// A name alone proves nothing: any Neon branch can share its name with a git branch. A preview
+// is a direct child of the configured parent that Neon does not mark default or protected.
+function isOwnedPreview(branch, parent) {
+  return branch.parent_id === parent.id && !branch.default && !branch.protected
 }
 
 export async function neonFetch(path, apiKey, options = {}) {
@@ -86,7 +96,7 @@ export async function resolvePreviewBranch(projectId, apiKey, gitRef, parentBran
   // A git branch named `production`, `development`, or `sw-anything` would otherwise resolve
   // to a database this flow does not own, and the build would migrate it. Refuse before any
   // Neon call.
-  if (!isPreviewBranchName(branchName)) {
+  if (!isPreviewBranchName(branchName) || branchName === parentBranchName) {
     throw new Error(
       `Refusing to use "${branchName}" as a preview database: that name is permanent or reserved. `
       + 'Rename the git branch.'
@@ -94,20 +104,27 @@ export async function resolvePreviewBranch(projectId, apiKey, gitRef, parentBran
   }
 
   const branches = await listBranches(projectId, apiKey)
+  const parent = branches.find(branch => branch.name === parentBranchName)
+
+  if (!parent) {
+    throw new Error(`Parent branch "${parentBranchName}" not found in project ${projectId}`)
+  }
+
   const existing = branches.find(branch => branch.name === branchName)
 
   if (existing) {
+    if (!isOwnedPreview(existing, parent)) {
+      throw new Error(
+        `Refusing to use "${branchName}" as a preview database: it is not a preview branch of `
+        + `"${parentBranchName}". Rename the git branch.`
+      )
+    }
+
     return { branch: existing, isCreated: false }
   }
 
   if (branches.length >= BRANCH_LIMIT) {
     throw new Error(formatSlotError(branches))
-  }
-
-  const parent = branches.find(branch => branch.name === parentBranchName)
-
-  if (!parent) {
-    throw new Error(`Parent branch "${parentBranchName}" not found in project ${projectId}`)
   }
 
   const response = await neonFetch(`/projects/${projectId}/branches`, apiKey, {
@@ -134,10 +151,15 @@ export async function getConnectionString(projectId, apiKey, branchId) {
   return uri
 }
 
-export async function deletePreviewBranch(projectId, apiKey, gitRef) {
+export async function deletePreviewBranch(projectId, apiKey, gitRef, parentBranchName) {
   const branchName = getPreviewBranchName(gitRef)
 
-  if (!isPreviewBranchName(branchName)) {
+  // Closing the develop → master release PR lands here too. It never had a preview database.
+  if (SHARED_DATABASE_REFS.includes(branchName)) {
+    return null
+  }
+
+  if (!isPreviewBranchName(branchName) || branchName === parentBranchName) {
     throw new Error(`Refusing to delete "${branchName}": that name is permanent or reserved`)
   }
 
@@ -146,6 +168,12 @@ export async function deletePreviewBranch(projectId, apiKey, gitRef) {
 
   if (!branch) {
     return null
+  }
+
+  const parent = branches.find(candidate => candidate.name === parentBranchName)
+
+  if (!parent || !isOwnedPreview(branch, parent)) {
+    throw new Error(`Refusing to delete "${branchName}": it is not a preview branch of "${parentBranchName}"`)
   }
 
   await neonFetch(`/projects/${projectId}/branches/${branch.id}`, apiKey, {
