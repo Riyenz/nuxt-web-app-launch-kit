@@ -22,7 +22,7 @@ A modern, production-ready starter kit for building web applications with Nuxt 4
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org) v18+
+- [Node.js](https://nodejs.org) v22.13+
 - [pnpm](https://pnpm.io) v10+
 - [Clerk](https://clerk.com) account (free tier)
 
@@ -48,13 +48,17 @@ NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_..."   # from Clerk → API Keys
 NUXT_CLERK_SECRET_KEY="sk_test_..."               # from Clerk → API Keys
 ```
 
-Leave `DATABASE_URL` blank — the local database supplies its own.
+Keep the default `DATABASE_URL`. It points at the local database from Step 4, and the
+app does not start without it.
 
 ### Step 3 — Install
 
 ```bash
 make init   # installs deps and generates the Prisma client
 ```
+
+`make init` keeps an existing `.env`. To rebuild `.env` from `.env.example`, delete `.env`
+first.
 
 ### Step 4 — Start the local database
 
@@ -99,16 +103,18 @@ The project ships with GitHub Actions workflows that run quality checks. The Ver
 
 ### Required GitHub Actions secrets
 
-Set these at `GitHub → Settings → Secrets and variables → Actions`. They are only used to delete a preview database when a pull request closes:
+Set these at `GitHub → Settings → Secrets and variables → Actions`. The build and E2E jobs sign in to Clerk, and `preview-db.yml` deletes a preview database when a pull request closes or its branch is deleted:
 
 | Secret | Where to get it |
 |---|---|
+| `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk Dashboard → API Keys |
+| `NUXT_CLERK_SECRET_KEY` | Clerk Dashboard → API Keys |
 | `NEON_PROJECT_ID` | Neon Console → Project → Settings → General |
-| `NEON_API_KEY` | Neon Console → Account → API Keys |
+| `NEON_API_KEY` | Neon Console → your organization's Settings → API keys → Create new → **Project-scoped**, for this one project. Do not use an account-wide key, because `preview-db.yml` runs the pull request's code with it |
 
 ### Sync secrets automatically
 
-If you add the Neon values to your local `.env`, you can push them to GitHub in one command:
+If the four values are in your local `.env`, you can push them to GitHub in one command:
 
 ```bash
 make setup-secrets   # requires gh CLI: https://cli.github.com
@@ -209,7 +215,7 @@ make prisma-reset        # Reset database (dev only — WARNING: deletes all dat
 
 ```bash
 make init            # First-time setup (install deps + generate Prisma client)
-pnpm bootstrap       # Same idea for a shared-env checkout (install + decode .env + generate)
+pnpm bootstrap       # Same idea for a shared-env checkout (install + decode .env if missing + generate)
 make doctor          # Check environment variables and service connectivity
 make setup-secrets   # Sync CI/CD variables from .env to GitHub Actions secrets
 pnpm upload <file>   # Upload a file and print a public link for phone review
@@ -227,7 +233,7 @@ make help            # List all available commands
 |---|---|
 | `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key (starts with `pk_`) |
 | `NUXT_CLERK_SECRET_KEY` | Clerk secret key (starts with `sk_`) |
-| `DATABASE_URL` | Postgres connection string. Blank for local dev — PGlite supplies its own |
+| `DATABASE_URL` | Postgres connection string. Keep the default from `.env.example`, which points at local PGlite |
 | `DIRECT_URL` | Unpooled endpoint for Prisma Migrate; only needed with Neon's `-pooler` host |
 
 ### Optional (preview databases)
@@ -235,7 +241,7 @@ make help            # List all available commands
 | Variable | Default | Description |
 |---|---|---|
 | `NEON_PROJECT_ID` | — | Neon project ID. GitHub uses it to delete a preview branch; Vercel uses it to create one |
-| `NEON_API_KEY` | — | Neon API key for the GitHub cleanup workflow |
+| `NEON_API_KEY` | — | Project-scoped Neon API key for the GitHub cleanup workflow |
 | `NEON_PREVIEW_API_KEY` | — | Project-scoped Neon API key for the Vercel preview build |
 | `NEON_PARENT_BRANCH` | `development` | Neon branch a preview database is forked from |
 
@@ -249,7 +255,7 @@ make help            # List all available commands
 │   ├── components/        # Vue components
 │   ├── layouts/           # Layout components
 │   ├── lib/               # Shared utilities (Prisma singleton)
-│   ├── middleware/        # Route middleware
+│   ├── middleware/        # Sends signed-out visitors on /app/** to /
 │   └── pages/             # Page components (auto-routed)
 ├── docs/                  # Detailed documentation
 ├── prisma/
@@ -263,6 +269,7 @@ make help            # List all available commands
 │   └── shot.mjs           # `pnpm shot` — screenshot the running app
 ├── server/
 │   ├── api/               # API route handlers
+│   ├── middleware/        # Answers 401 to signed-out calls on /api/**
 │   └── plugins/           # Server startup plugins (env validation)
 ├── tests/
 │   ├── unit/              # Vitest — pure logic, no DB or browser
@@ -281,18 +288,20 @@ make help            # List all available commands
 
 ## Tech Stack
 
-| Technology | Version | Purpose |
-|---|---|---|
-| Nuxt | 4.2.2 | Vue.js framework |
-| Nuxt UI | 4.2.1 | UI component library |
-| Clerk | 1.13.7+ | Authentication & user management |
-| Prisma | 7.1.0 | Database ORM |
-| TypeScript | 5.9.3 | Type safety |
-| Tailwind CSS | — | Utility-first CSS (via Nuxt UI) |
-| ESLint | 9.39.3 | Code linting |
-| Vitest | 4.1.7 | Unit tests |
-| Playwright | 1.59+ | End-to-end tests |
-| pnpm | 10.6.0+ | Package manager |
+Exact versions live in `package.json`.
+
+| Technology | Purpose |
+|---|---|
+| Nuxt | Vue.js framework |
+| Nuxt UI | UI component library |
+| Clerk | Authentication & user management |
+| Prisma | Database ORM |
+| TypeScript | Type safety |
+| Tailwind CSS | Utility-first CSS (via Nuxt UI) |
+| ESLint | Code linting |
+| Vitest | Unit tests |
+| Playwright | End-to-end tests |
+| pnpm | Package manager |
 
 ---
 

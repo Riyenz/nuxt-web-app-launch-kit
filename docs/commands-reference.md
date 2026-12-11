@@ -42,7 +42,7 @@ pnpm run dev             # Start development server
 pnpm run build           # Build for production
 pnpm run preview         # Preview production build
 pnpm install             # Install dependencies
-pnpm bootstrap           # Fresh checkout: install + decode .env + generate client
+pnpm bootstrap           # Fresh checkout: install + decode .env if missing + generate client
 ```
 
 ## Testing
@@ -99,7 +99,7 @@ own, and a Hobby store's 1 GB cap fills up fast. A failed cleanup never blocks t
 ## Environment Commands
 
 ```bash
-pnpm setup:env           # Decode .env.example into .env
+pnpm setup:env           # Decode .env.example into .env if .env is missing (delete .env to refresh)
 pnpm env:sync            # Re-encrypt .env.example from .env after adding a variable
 pnpm env:check           # Warn about variables in .env that .env.example is missing
 ```

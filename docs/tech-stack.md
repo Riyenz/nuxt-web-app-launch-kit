@@ -4,19 +4,21 @@
 
 ## Core Stack
 
-- **Framework**: Nuxt 4 (`~4.4.8`), with `@nuxt/schema` declared alongside it
+- **Framework**: Nuxt 4, with `@nuxt/schema` declared alongside it
 - **Node**: 22.13 or newer (`engines`), the version CI and Vercel run
 - **UI Library**: Nuxt UI (with Tailwind CSS)
 - **Authentication**: Clerk (@clerk/nuxt)
-- **Database ORM**: Prisma with PostgreSQL (Neon adapter)
+- **Database ORM**: Prisma with PostgreSQL (Neon adapter when deployed, node-postgres locally)
 - **Package Manager**: pnpm
 - **Linting**: ESLint with Nuxt ESLint module
 - **Type Checking**: TypeScript with vue-tsc
 
+Exact package versions live in `package.json`.
+
 ### Why `@nuxt/schema` is a direct dependency
 
-`@nuxt/ui` and `@clerk/nuxt` each depend on an exact `@nuxt/schema` of their own (4.3.1 at the
-time of writing). `.npmrc` sets `shamefully-hoist=true`, so only one copy can sit in the
+`@nuxt/ui` and `@clerk/nuxt` each depend on an exact `@nuxt/schema` of their own. `.npmrc`
+sets `shamefully-hoist=true`, so only one copy can sit in the
 top-level `node_modules`, and pnpm was hoisting theirs instead of the one Nuxt ships with.
 The module types Nuxt generates in `.nuxt/` then augment the wrong copy, and
 `nuxt.config.ts` fails with `TS2349: This expression is not callable. Type
@@ -42,7 +44,7 @@ Use **Clerk** for all authentication and user management features. Configuration
 
 ### Database Operations
 
-Use **Prisma** ORM for all database operations. The project uses PostgreSQL with Neon adapter. Access Prisma client via the singleton instance in `app/lib/prisma.ts`.
+Use **Prisma** ORM for all database operations. The project uses PostgreSQL, through the Neon adapter for `neon.tech` URLs and node-postgres for anything else. Access Prisma client via the singleton instance in `app/lib/prisma.ts`.
 
 ### API Endpoints
 

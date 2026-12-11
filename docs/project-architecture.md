@@ -5,19 +5,20 @@
 ## Directory Structure
 
 ```
-/Users/ivanotiong/Projects/nuxt-web-app-launch-kit/
+.
 ├── app/                          # Main application code
 │   ├── app.vue                   # Root Vue component
 │   ├── app.config.ts             # App-level configuration
 │   ├── pages/                    # File-based routing pages
 │   ├── components/               # Vue components (auto-imported)
 │   ├── layouts/                  # Layout components
-│   ├── middleware/               # Route middleware
+│   ├── middleware/               # auth.global.ts sends signed-out visitors on /app/** to /
 │   ├── assets/css/               # Global CSS styles
 │   ├── lib/                      # Shared utilities
 │   │   └── prisma.ts             # Prisma Client singleton instance
-│   └── generated/prisma/         # Prisma Client output (generated, do not edit)
+├── generated/prisma/             # Prisma Client output (generated, do not edit)
 ├── server/                       # Server-side code
+│   ├── middleware/               # clerk.ts answers 401 to signed-out calls on /api/**
 │   └── api/                      # API endpoints (file-based routing)
 │       └── *.get.ts              # GET endpoints (e.g., users.get.ts)
 ├── prisma/                       # Database schema and migrations
@@ -37,7 +38,7 @@
 
 - **Modules**: `@nuxt/eslint`, `@nuxt/ui`, `@clerk/nuxt`
 - **DevTools**: Enabled
-- **Route rules**: Homepage (`/`) is prerendered
+- **Route rules**: Homepage (`/`) is not prerendered (`prerender: false`). `/app/**` renders in the browser only (`ssr: false`)
 - **ESLint stylistic rules**: No trailing commas (`commaDangle: 'never'`), 1TBS brace style
 
 ### App Config (`app/app.config.ts`)
@@ -49,7 +50,7 @@
 
 ### Prisma Schema (`prisma/schema.prisma`)
 
-- **Provider**: PostgreSQL with Neon adapter
+- **Provider**: PostgreSQL. `app/lib/db-adapter.ts` picks the Neon adapter for `neon.tech` URLs and node-postgres for anything else
 - **Client output**: `../generated/prisma`
 - **Database URL**: From `DATABASE_URL` environment variable
 - **Example models**: `User`, `Post` with relations
@@ -58,8 +59,9 @@
 
 Nuxt provides these auto-imports and aliases:
 
-- `~/` - Root directory
-- `@/` - Root directory (alternative)
+- `~/` - The `app/` directory
+- `@/` - The `app/` directory (alternative)
+- `~~/` and `@@/` - The repo root
 - Components in `app/components/` are auto-imported
 - Composables in `app/composables/` are auto-imported
 
@@ -92,4 +94,4 @@ Always use the singleton instance to prevent multiple Prisma Client instances:
 import { prisma } from "../../app/lib/prisma";
 ```
 
-The singleton pattern in `app/lib/prisma.ts` handles hot reload and prevents connection issues. Use this import path in server-side code (API endpoints, server utilities).
+`app/lib/prisma.ts` builds one client on first use and shares it. Use this import path in server-side code (API endpoints, server utilities).

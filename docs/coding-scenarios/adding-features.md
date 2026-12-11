@@ -30,7 +30,7 @@ Access from pages using `useFetch`:
 
 ```vue
 <script setup>
-const { data, isPending, error } = await useFetch("/api/endpoint");
+const { data, pending: isPending, error } = await useFetch("/api/endpoint");
 </script>
 ```
 

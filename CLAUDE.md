@@ -29,7 +29,8 @@ Read the appropriate documentation file based on your task:
 ## Quick Start
 
 ```bash
-# Install dependencies, decode .env, generate the Prisma client
+# Install dependencies, create .env from .env.example if it is missing, generate the Prisma client.
+# An existing .env is kept. Delete it first to rebuild it from the template.
 pnpm bootstrap
 
 # Or, on a fresh clone with no shared env yet
@@ -58,7 +59,7 @@ the worktree's own PGlite server and points `.env` at it, so plain `pnpm run dev
 1. **Package Manager**: Use pnpm for all local development commands
 2. **Code Quality**: All changes must pass `pnpm run lint` and `pnpm run typecheck`
 3. **Boolean Naming**: Always use `is` prefix (never `has`)
-4. **Database Access**: Always import `prisma from '~/lib/prisma'` (singleton pattern)
+4. **Database Access**: Use the named export, `import { prisma } from '../../app/lib/prisma'` (path from `server/api/`). It is server-only. Import it from `server/` and scripts, never from code that runs in the browser
 5. **Prisma Client**: Regenerate with `pnpm exec prisma generate` after schema changes
 6. **Tests**: Unit tests in `tests/unit/` (pure logic, no DB), E2E in `tests/e2e/`. Never sign in to Clerk from a spec — use the wrappers in `tests/e2e/helpers/auth.ts`, which replay a session captured once. See [Testing](docs/testing.md)
 
@@ -94,7 +95,7 @@ For automation that is not a screenshot and not an E2E spec, use **playwright-cl
 agent-browser), and record video evidence:
 
 ```bash
-playwright-cli open https://localhost:3000
+playwright-cli open http://localhost:3000
 playwright-cli video-start video.webm
 # ... perform test steps ...
 playwright-cli video-stop
@@ -103,7 +104,7 @@ playwright-cli close
 
 Credentials and seed data: [Test Accounts](docs/test-accounts.md).
 
-Skill reference: `/Users/ivanotiong/.claude/skills/playwright-cli/SKILL.md`
+Skill reference: the `playwright-cli` skill.
 
 ## Reviewing Generated Assets
 

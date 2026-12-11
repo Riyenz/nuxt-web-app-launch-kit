@@ -43,9 +43,7 @@ After every code change, run validation (see [Commands Reference](commands-refer
 ## Project Conventions
 
 - **Booleans**: `is` prefix only
-- **Prisma**:
-  - Client-side: Import from `~/app/lib/prisma`
-  - Server-side (API): Import from `../../app/lib/prisma`
+- **Prisma**: Server-side only. Import the named export, `import { prisma } from '../../app/lib/prisma'` from `server/api/`. Never import it in code that runs in the browser
 - **API Endpoints**: Create in `server/api/` with file-based routing
 - **Package Manager**: pnpm only
 - **Style**: ESLint config (1TBS, no trailing commas)

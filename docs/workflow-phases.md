@@ -18,7 +18,7 @@ Write code following project conventions:
 - Use `is` prefix for booleans (not `has`)
 - Follow 1TBS brace style
 - No trailing commas
-- Import Prisma from `~/lib/prisma`
+- Import Prisma as `import { prisma } from '../../app/lib/prisma'`, in server code only
 - Use pnpm (not npm/yarn/bun)
 - Avoid over-engineering
 - Make only necessary changes

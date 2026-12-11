@@ -2,14 +2,15 @@
 
 Accounts used for manual QA, `pnpm shot`, and the E2E suite.
 
-| Role | Email | Password |
-|------|-------|----------|
-| Owner / Admin | admin+clerk_test@avit.dev | !taXfov-8sipgo-qeqrap |
+| Role | Email |
+|------|-------|
+| Owner / Admin | admin+clerk_test@avit.dev |
 
-These live in the Clerk **development** instance the `.env` keys point at. An address
-containing `+clerk_test` is a Clerk *test* email: it never sends a real message and
-accepts the fixed OTP `424242`, which is what lets `@clerk/testing` sign in without a
-mailbox.
+These live in the Clerk **development** instance the `.env` keys point at. To sign in by
+hand, enter the `+clerk_test` email and the fixed code `424242`. An address containing
+`+clerk_test` is a Clerk *test* email, so Clerk never sends it a real message. The E2E
+suite and `pnpm shot` skip the code. `@clerk/testing` signs in with a one-time sign-in
+token that it creates with the Clerk secret key.
 
 ## Seed data
 

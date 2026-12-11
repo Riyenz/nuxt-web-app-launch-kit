@@ -6,7 +6,7 @@
 
 Before setting up, ensure you have:
 
-- **Node.js v18+** — Install from [nodejs.org](https://nodejs.org)
+- **Node.js v22.13+** — Install from [nodejs.org](https://nodejs.org)
 - **pnpm v10+** — Install via `npm install -g pnpm` or [Corepack](https://pnpm.io/installation#using-corepack): `corepack enable && corepack prepare pnpm@latest --activate`
 - **A Clerk account** — Sign up free at [clerk.com](https://clerk.com)
 - **A Neon account** — Sign up free at [neon.tech](https://neon.tech). Optional for local
@@ -27,9 +27,10 @@ cp .env.example .env
 
 ### 1. Database — `DATABASE_URL`
 
-**For local development, leave this blank.** `make db-local` runs a local PGlite
-Postgres and injects its own connection string into every command, so `.env`
-never needs a database URL. In a Paseo worktree, `.paseo/setup.sh` writes the
+**For local development, keep the default.** `.env.example` ships the connection
+string of the local PGlite Postgres that `make db-local` starts. Do not blank it. The
+app stops at startup without it (`server/plugins/env-check.ts`), and `prisma generate`
+needs it too. In a Paseo worktree, `.paseo/setup.sh` writes the
 worktree's own `DATABASE_URL`, `DIRECT_URL`, and `SHADOW_DATABASE_URL` for you —
 re-run `node ./.paseo/local-db.mjs setup` if the server isn't running (after a
 reboot, say), since its ports change between runs.
@@ -83,7 +84,7 @@ NUXT_CLERK_SECRET_KEY="sk_test_..."
 
 | Variable | Required | Starts with | Where to get |
 | --- | --- | --- | --- |
-| `DATABASE_URL` | Only for non-local databases | `postgresql://` | [Neon Console](https://console.neon.tech) → Project → Connection Details |
+| `DATABASE_URL` | Yes. Keep the local PGlite default from `.env.example` | `postgres://` or `postgresql://` | The default, or [Neon Console](https://console.neon.tech) → Project → Connection Details |
 | `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | `pk_test_` or `pk_live_` | [Clerk Dashboard](https://dashboard.clerk.com) → API Keys |
 | `NUXT_CLERK_SECRET_KEY` | Yes | `sk_test_` or `sk_live_` | [Clerk Dashboard](https://dashboard.clerk.com) → API Keys |
 
@@ -100,6 +101,9 @@ NUXT_CLERK_SECRET_KEY="sk_test_..."
    cp .env.example .env
    # Edit .env with your Clerk keys
    ```
+
+   `make init` keeps an existing `.env`. To rebuild `.env` from `.env.example`, delete
+   `.env` first.
 
 3. **Install dependencies and generate the Prisma client**:
    ```bash
@@ -150,8 +154,8 @@ pnpm db:local:studio   # optional: Prisma Studio pointed at the local database
 ```
 
 `scripts/pglite.mjs` injects `DATABASE_URL` / `DIRECT_URL` / `SHADOW_DATABASE_URL` into
-the command it runs, so your committed `.env` is never touched — switching back to Neon
-is just running `pnpm dev` again.
+the command it runs, so your `.env` is never touched. Plain `pnpm dev` uses the
+`DATABASE_URL` in `.env` instead.
 
 `app/lib/db-adapter.ts` is what makes this work: a `neon.tech` URL goes through Neon's
 serverless driver, anything else through node-postgres. It also caps the local pool at one
@@ -202,8 +206,10 @@ committed ciphertext was decryptable, so the values themselves are compromised.
 > Vercel is unaffected: it uses its own dashboard env and runs a vanilla build — no
 > dotenvx, no private key.
 
-Until you turn this on, `.env.example` is plain text and `pnpm setup:env` simply copies
-it, so `pnpm bootstrap` works either way.
+`pnpm setup:env` writes `.env` only when `.env` is missing, so it never overwrites your
+values. To pick up a changed `.env.example`, delete `.env` and run `pnpm setup:env` again.
+Until you turn encryption on, `.env.example` is plain text and `pnpm setup:env` copies it,
+so `pnpm bootstrap` works either way.
 
 ## Environment Variable Best Practices
 

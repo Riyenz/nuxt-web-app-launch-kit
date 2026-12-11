@@ -4,7 +4,7 @@
 
 ## Overview
 
-This project uses **Prisma 7** with the new `prisma.config.ts` configuration system. The Prisma Client is generated to `app/generated/prisma/` (not the default location).
+This project uses **Prisma 7** with the new `prisma.config.ts` configuration system. The Prisma Client is generated to `generated/prisma/` at the repo root (not the default location).
 
 ## Common Commands
 
@@ -27,29 +27,29 @@ pnpm exec prisma migrate reset
 
 ## Important Workflow Rules
 
-1. **After any `schema.prisma` changes**: Run `pnpm exec prisma generate` to regenerate the client in `app/generated/prisma/`
+1. **After any `schema.prisma` changes**: Run `pnpm exec prisma generate` to regenerate the client in `generated/prisma/`
 2. **Configuration**: Managed in `prisma.config.ts` (Prisma 7 feature)
-3. **Client location**: Generated to `app/generated/prisma/` (custom output path)
+3. **Client location**: Generated to `generated/prisma/` at the repo root (custom output path)
 
 ## Database Access in Code
 
-Import the Prisma Client singleton:
+Import the named `prisma` export from `app/lib/prisma.ts`. It is server-only. Use it in `server/` and in scripts, never in code that runs in the browser.
 
 ```typescript
-// Recommended: Use the singleton instance
-import prisma from '~/lib/prisma'
+// Recommended: the shared instance (path from server/api/)
+import { prisma } from '../../app/lib/prisma'
 
-// Alternative: Import the PrismaClient class
-import { PrismaClient } from '~/app/generated/prisma'
+// Alternative: the generated PrismaClient class
+import { PrismaClient } from '../../generated/prisma/client'
 ```
 
-The singleton pattern in `lib/prisma.ts` prevents multiple instances during hot reload.
+`app/lib/prisma.ts` builds one client on first use, not on import, so a preview build's `DATABASE_URL` is in place before the client connects.
 
 ## Schema Details
 
-- **Provider**: PostgreSQL (`datasource.provider = "postgresql"`) via Neon
+- **Provider**: PostgreSQL (`datasource.provider = "postgresql"`). Local PGlite in development, Neon when deployed
 - **Client output**: `../generated/prisma`
-- **Database URL**: From `DATABASE_URL` environment variable (Neon connection string)
+- **Database URL**: From `DATABASE_URL` environment variable
 - **Example models**: `User`, `Post` with relations
 
 ## File Locations
@@ -58,4 +58,4 @@ The singleton pattern in `lib/prisma.ts` prevents multiple instances during hot 
 - Configuration: `prisma.config.ts`
 - Migrations: `prisma/migrations/`
 - Generated client: `generated/prisma/` (do not edit)
-- Singleton instance: `lib/prisma.ts`
+- Singleton instance: `app/lib/prisma.ts`

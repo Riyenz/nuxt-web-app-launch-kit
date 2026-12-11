@@ -7,7 +7,7 @@
 Before starting, ensure you have:
 
 1. **pnpm v10 or higher** - Install from [pnpm.io](https://pnpm.io)
-2. **Node.js v18 or higher** - Install from [nodejs.org](https://nodejs.org)
+2. **Node.js v22.13 or higher** - Install from [nodejs.org](https://nodejs.org)
 3. **PostgreSQL Database** - Local installation or cloud database (Neon, Supabase, Railway, etc.)
 4. **Clerk Account** - Sign up at [clerk.com](https://clerk.com) (free tier available)
 5. **Git** - For cloning the repository
@@ -118,9 +118,9 @@ make init
 
 This will:
 
-1. Create `.env` from `.env.example` (if it exists)
-2. Install dependencies
-3. Generate Prisma Client
-4. Run database migrations
+1. Create `.env` from `.env.example` if `.env` is missing, then stop so you can add your Clerk keys
+2. On the next run, install dependencies and generate Prisma Client (`pnpm bootstrap`)
 
-**Note**: Edit `.env` with your Clerk credentials and database URL before migrations can run successfully.
+`make init` keeps an existing `.env`. To rebuild `.env` from `.env.example`, delete `.env` first.
+
+**Note**: `make init` does not run migrations. Start the local database with `make db-local`, then run `make db-local-setup` in a second terminal.

@@ -8,7 +8,7 @@ The project uses GitHub Actions for continuous integration. Preview databases an
 
 - `.github/workflows/ci.yml` runs lint and typecheck on every pull request, plus unit tests and a build on the release PR.
 - `.github/workflows/e2e.yml` runs the Playwright specs the diff can affect, on the release PR only.
-- `.github/workflows/preview-db.yml` deletes a preview's Neon branch when its pull request closes. It does not create databases and it does not migrate.
+- `.github/workflows/preview-db.yml` deletes a preview's Neon branch when its pull request closes or its git branch is deleted. It does not create databases and it does not migrate.
 
 ### Triggers
 
@@ -21,7 +21,7 @@ The E2E workflow runs on pull requests into `master` only, grouped per PR but **
 in progress — the suite signs in against the shared Clerk development
 instance and cleans up in `afterEach` hooks, and a canceled runner never reaches them.
 
-`.github/workflows/preview-db.yml` runs when a pull request into `develop` or `master` closes. It deletes the Neon branch named after that pull request's git branch.
+`.github/workflows/preview-db.yml` runs when any pull request closes and when a git branch is deleted. It deletes the Neon branch named after that git branch. GitHub runs the branch-delete trigger only from the copy of the workflow on the default branch.
 
 ### CI Pipeline Steps
 
