@@ -1,16 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createDbAdapter } from '../../app/lib/db-adapter'
 
-// `adapterName` is the adapter's own public identifier, so these assertions survive
-// the class renames Prisma does between minor versions.
 const NEON = '@prisma/adapter-neon'
 const POSTGRES = '@prisma/adapter-pg'
 
 const original = { url: process.env.DATABASE_URL, poolMax: process.env.DB_POOL_MAX }
 
-// `config` is how the node-postgres adapter carries its pool options, but it is not
-// on the public adapter type. Read it through a narrow cast rather than widening the
-// assertion to nothing — the pool size is the whole point of the test below.
 function poolMaxOf(adapter: unknown) {
   return (adapter as { config?: { max?: number } }).config?.max
 }
@@ -72,9 +67,6 @@ describe('createDbAdapter', () => {
     expect(() => createDbAdapter()).toThrow('DATABASE_URL is not set')
   })
 
-  // One connection is the default because `prisma dev` multiplexes every TCP
-  // connection onto a single PGlite session; a real pool there corrupts concurrent
-  // queries with a 08P01 bind error.
   it('serializes local connections unless DB_POOL_MAX opts out', () => {
     expect(poolMaxOf(createDbAdapter('postgres://postgres:postgres@localhost:51214/template1'))).toBe(1)
 

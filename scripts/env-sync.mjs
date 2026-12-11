@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-// Re-encrypt .env.example from the local .env, REUSING the existing keypair
-// (never rotates — to rotate use `pnpm exec dotenvx rotate -f .env.example`).
-// Run after adding / changing / removing a variable in .env, then commit
-// .env.example. See CLAUDE.md -> "Environment & Worktrees".
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 
@@ -19,8 +15,6 @@ if (!existsSync(EXAMPLE)) {
   process.exit(1)
 }
 
-// The public key in .env.example is what dotenvx uses to encrypt. We must keep
-// it so the existing private key (in .env.keys / ~/.zshrc) still decrypts.
 function publicKeyLine(contents) {
   return contents.split('\n').find(line => line.startsWith(`${PUB_KEY}=`))
 }
@@ -35,9 +29,6 @@ if (!examplePub) {
   process.exit(1)
 }
 
-// Rebuild .env.example as: existing public key header + the plaintext .env body
-// (dropping any public-key line .env carried over from `setup:env`). dotenvx
-// then encrypts every plaintext value under that same public key.
 const body = envContents
   .split('\n')
   .filter(line => !line.startsWith(`${PUB_KEY}=`))

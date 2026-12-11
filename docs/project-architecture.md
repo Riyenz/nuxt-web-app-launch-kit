@@ -10,7 +10,6 @@
 │   ├── app.vue                   # Root Vue component
 │   ├── app.config.ts             # App-level configuration
 │   ├── pages/                    # File-based routing pages
-│   ├── components/               # Vue components (auto-imported)
 │   ├── layouts/                  # Layout components
 │   ├── middleware/               # auth.global.ts sends signed-out visitors on /app/** to /
 │   ├── stores/                   # Pinia stores for state shared across components (auto-imported)
@@ -63,7 +62,7 @@ Nuxt provides these auto-imports and aliases:
 - `~/` - The `app/` directory
 - `@/` - The `app/` directory (alternative)
 - `~~/` and `@@/` - The repo root
-- Components in `app/components/` are auto-imported
+- There is no `app/components/`. Pages and layouts compose Nuxt UI components directly, and lint rejects any file in that folder
 - Composables in `app/composables/` are auto-imported
 - Stores in `app/stores/` are auto-imported (`useSidebarStore()`), as are `defineStore` and `storeToRefs`
 

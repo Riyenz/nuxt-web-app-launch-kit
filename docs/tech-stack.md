@@ -33,7 +33,7 @@ Nuxt's own version and keeps every config key type-checked. **Bump the two toget
 
 ### UI Components
 
-Use **Nuxt UI** components for all UI elements. It's built on Tailwind CSS with the app-level color scheme configured as:
+Build every UI element from **Nuxt UI** components. Never hand-build buttons, cards or badges, and don't add custom components. See [Building UI](coding-scenarios/component-development.md). The app-level color scheme is:
 
 - Primary: blue
 - Secondary: indigo
@@ -50,19 +50,22 @@ setup store in `app/stores/<name>.ts`, exported as `use<Name>Store`, and Nuxt au
 it. State that only one component uses stays a local `ref` in that component. Data from
 `useFetch` stays in the page that fetched it until a second component needs it.
 
+`app/stores/notifications.ts`, without its sample data:
+
 ```ts
-// app/stores/sidebar.ts
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
-export const useSidebarStore = defineStore('sidebar', () => {
-  const isCollapsed = ref(false)
+export const useNotificationsStore = defineStore('notifications', () => {
+  const items = ref<AppNotification[]>([])
 
-  function toggle() {
-    isCollapsed.value = !isCollapsed.value
+  const unreadCount = computed(() => items.value.filter(n => n.isUnread).length)
+
+  function markAllRead() {
+    items.value = items.value.map(n => ({ ...n, isUnread: false }))
   }
 
-  return { isCollapsed, toggle }
+  return { items, unreadCount, markAllRead }
 })
 ```
 
@@ -70,11 +73,15 @@ In a component, read state through `storeToRefs()` so it stays reactive, and cal
 on the store itself:
 
 ```ts
-const sidebar = useSidebarStore()
-const { isCollapsed } = storeToRefs(sidebar)
+const notificationsStore = useNotificationsStore()
+const { items, unreadCount } = storeToRefs(notificationsStore)
 
-sidebar.toggle()
+notificationsStore.markAllRead()
 ```
+
+Lint enforces this in `app/`. It rejects `useState`, `defineStore` outside `app/stores/`,
+an options store, and a module-level `ref` or `reactive` in a `.ts` file, which is a
+hand-rolled store.
 
 Store files import `defineStore`, `ref` and `computed` by hand instead of relying on
 auto-imports, so a unit test can load them without Nuxt.
@@ -94,4 +101,4 @@ Use **Nuxt server routes** in `server/api/` directory. File-based routing automa
 
 ### Styling
 
-Use **Tailwind CSS** utility classes. Nuxt UI components are pre-styled and customizable through Tailwind.
+Use **Tailwind CSS** utility classes for layout and spacing. A component's look lives in `app/app.config.ts`, not in classes on one use of it.

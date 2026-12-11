@@ -1,9 +1,4 @@
 #!/usr/bin/env node
-// Run a command, buffering its output. On success, print a single summary
-// line. On failure, replay everything so nothing is lost. Keeps agent/CI
-// context clean when checks pass, which is the common case.
-//
-// Usage: node scripts/quiet.mjs <label> <command> [args...]
 
 import { spawn } from 'node:child_process'
 
@@ -43,7 +38,6 @@ child.on('close', function onClose(code, signal) {
     process.exit(0)
   }
 
-  // A child killed by a signal has no exit code, and process.exit(null) would exit 0.
   const reason = signal ? `killed by ${signal}` : `exit ${code}`
   process.stdout.write(`✗ ${label} failed (${reason}, ${seconds}s) — output below:\n`)
   process.stdout.write(Buffer.concat(chunks))

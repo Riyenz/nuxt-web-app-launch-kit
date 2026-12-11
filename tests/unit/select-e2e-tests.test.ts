@@ -37,8 +37,6 @@ describe('selectE2eTests', () => {
     expect(selection.specs.length).toBeGreaterThan(1)
   })
 
-  // The safety net: an unclassified runtime file must never be silently skipped,
-  // because that is how a rules table goes stale without anyone noticing.
   it('runs the full suite for a runtime file no rule claims', () => {
     const selection = selectE2eTests(['server/api/orders.get.ts'])
 

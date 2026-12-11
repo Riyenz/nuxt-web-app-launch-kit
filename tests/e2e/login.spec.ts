@@ -17,8 +17,6 @@ test.describe('authentication', () => {
   test('a signed-out visitor is sent from the dashboard back to the landing page', async ({ page }) => {
     await page.goto('/app/dashboard')
 
-    // Waiting for the redirect is what makes this fail when the guard is missing: a bare
-    // toBeHidden() passes on the blank page before the client app has rendered anything.
     await page.waitForURL(url => url.pathname === '/')
     await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeHidden()
   })

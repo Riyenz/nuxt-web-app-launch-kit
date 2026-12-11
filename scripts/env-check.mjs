@@ -1,17 +1,8 @@
 #!/usr/bin/env node
-// Pre-commit drift guard: warns (non-blocking) when .env has a variable that is
-// missing from the committed .env.example, so new secrets don't get left out of
-// the shared mirror. Run `pnpm env:sync` to fix. Skips silently when .env is
-// absent (e.g. CI / Vercel), since there is nothing local to compare against.
 import { existsSync, readFileSync } from 'node:fs'
 
 const ENV = '.env'
 const EXAMPLE = '.env.example'
-// Keys that belong in only one file: dotenvx bookkeeping, plus machine-local
-// values that must never reach the shared mirror. SHADOW_DATABASE_URL points at
-// a local PGlite port that changes between runs, so committing it would send
-// every other machine to a dead port instead of letting Prisma provision its own
-// shadow database.
 const IGNORE = new Set([
   'DOTENV_PUBLIC_KEY_EXAMPLE',
   'DOTENV_PRIVATE_KEY_EXAMPLE',
@@ -39,6 +30,4 @@ if (missing.length > 0) {
   console.warn('   Run `pnpm env:sync` and commit .env.example so other machines get them.\n')
 }
 
-// Non-blocking: warn only. Change to `process.exit(missing.length ? 1 : 0)` to
-// make missing keys block the commit instead.
 process.exit(0)

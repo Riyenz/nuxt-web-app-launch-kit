@@ -4,8 +4,6 @@ import { SEED_USER_COUNT, SEED_USER_EMAIL, SEED_USER_NAME } from './helpers/test
 
 test.describe('GET /api/users', () => {
   test('returns the seeded users with their posts', async ({ page }) => {
-    // Signing in first refreshes the replayed session, so the request below carries a
-    // live JWT rather than the one captured minutes ago.
     await signInAsOwner(page)
 
     const response = await page.request.get('/api/users')

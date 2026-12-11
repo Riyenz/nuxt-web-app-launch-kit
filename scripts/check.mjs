@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-// Fast inner-loop check: cached lint over the repo, plus a type check limited to the
-// TypeScript projects the working-tree changes belong to. Falls back to every project
-// when a change can alter generated types. Run `pnpm run lint && pnpm run typecheck`
-// before you commit.
-//
-// Usage: node scripts/check.mjs
-//
-// `test` is this repo's own project, not one Nuxt generates: `pnpm run typecheck`
-// covers tests/ through tsconfig.test.json, so the fast path has to as well.
 
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'

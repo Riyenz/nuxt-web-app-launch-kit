@@ -9,4 +9,4 @@ Step-by-step workflows for common tasks. All scenarios follow [Workflow Phases](
 - [Refactoring](refactoring.md) - Improving code structure
 - [Database Schema Changes](database-schema-changes.md) - Modifying Prisma schema
 - [Adding Dependencies](adding-dependencies.md) - Installing and using new packages
-- [Component Development](component-development.md) - Creating Nuxt components
+- [Building UI](component-development.md) - Building screens from Nuxt UI components

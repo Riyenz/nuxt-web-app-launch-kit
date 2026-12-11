@@ -3,16 +3,6 @@ import { resolve, basename } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { connect } from 'node:net'
 
-// Each Paseo worktree gets its own named `prisma dev` server — PGlite, a real
-// Postgres compiled to WASM — instead of a Neon branch. It runs detached, so
-// nothing has to hold a terminal, and its data lives with the named server
-// until teardown removes it.
-//
-// Ports are deliberately not pinned here — a fixed port would collide with the
-// next worktree — so `prisma dev` allocates its own and the connection strings
-// are read back out of `prisma dev ls` once the server is up. Ports can change
-// across restarts, which is why setup rewrites .env on every run.
-
 function getWorktreeName() {
   const worktreePath = process.env.PASEO_WORKTREE_PATH || process.cwd()
   return basename(resolve(worktreePath))
@@ -42,16 +32,10 @@ function listServers() {
 }
 
 function findServerStatus(listing, serverName) {
-  // The name and status columns are printed without colour codes, so the row
-  // can be matched directly instead of stripping the table's ANSI escapes.
   const row = listing.match(new RegExp(`^\\s*${serverName}\\s+(\\S+)`, 'm'))
   return row ? row[1] : null
 }
 
-// `prisma dev ls` renders each running server's details as a prisma+postgres
-// URL whose api_key is base64url-encoded JSON holding the real TCP database and
-// shadow URLs. Decoding it is the only machine-readable way to learn which
-// ports the server actually picked.
 function findServerUrls(listing, serverName) {
   for (const match of listing.matchAll(/api_key=([A-Za-z0-9_-]+)/g)) {
     try {
@@ -62,15 +46,12 @@ function findServerUrls(listing, serverName) {
         shadowDatabaseUrl: payload.shadowDatabaseUrl ? normalizeUrl(payload.shadowDatabaseUrl) : null
       }
     } catch {
-      // The table also prints a truncated, undecodable preview of each key.
       continue
     }
   }
   return null
 }
 
-// Drop Prisma's pool tuning parameters (connection_limit, pool_timeout, ...).
-// They're meaningful to Prisma's own pool, not to the drivers reading this URL.
 function normalizeUrl(url) {
   const parsed = new URL(url)
   parsed.search = 'sslmode=disable'
@@ -151,9 +132,6 @@ async function setup() {
 
   const metadata = readMetadata(worktreeDir)
   const status = findServerStatus(listServers(), serverName)
-  // A server missing from `prisma dev ls` has no data — teardown removes the
-  // server and its storage together — so it needs migrations and a seed even
-  // when stale metadata survived.
   const isFresh = status === null
 
   if (isFresh) {
@@ -206,7 +184,6 @@ async function teardown() {
 
   console.log(`Removing local PGlite server ${serverName}...`)
   if (runPrismaDev(['rm', '--force', serverName]).status !== 0) {
-    // Never block worktree removal on database cleanup.
     console.warn(`WARN: could not remove the PGlite server. Run \`pnpm exec prisma dev rm --force ${serverName}\` manually.`)
   }
 

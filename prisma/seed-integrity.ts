@@ -1,8 +1,6 @@
 import 'dotenv/config'
 import { prisma } from '../app/lib/prisma'
 
-// The rows prisma/seed.ts is supposed to leave behind. The e2e job runs this
-// after seeding a fresh database, so a drifted fixture fails here.
 const SEED_USERS = [
   {
     email: 'alice@example.com',

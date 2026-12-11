@@ -1,16 +1,4 @@
 #!/usr/bin/env node
-// One command to screenshot the running app as any signed-in role.
-//
-//   pnpm shot dashboard                          # named screen, owner session
-//   pnpm shot /app/dashboard --as owner          # any path
-//   pnpm shot landing dashboard --dark           # several screens, one browser
-//   pnpm shot dashboard --do "click:button"      # click through before the shot
-//   pnpm shot --list                             # every named screen
-//   pnpm shot --stop                             # stop the background dev server
-//
-// Three things make "show me the change" slow, so each one is cached here instead
-// of repeated: the dev server outlives the command, every role's Clerk session is
-// stored on disk, and named screens carry the deep link that reaches them.
 import 'dotenv/config'
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -26,8 +14,6 @@ const AUTH_DIR = path.join(SHOT_DIR, 'auth')
 const LOCK_FILE = path.join(SHOT_DIR, 'server.json')
 const LOG_FILE = path.join(SHOT_DIR, 'dev-server.log')
 
-// Ports 3000-3002 are usually taken by a dev server you started yourself, and that
-// server answers on / just like ours would — so the range starts well clear of them.
 const PORT_RANGE_START = 4180
 const PORT_RANGE_END = 4199
 const SERVER_BOOT_TIMEOUT_MS = 240_000
@@ -37,19 +23,13 @@ const COLOR_MODE_KEY = 'nuxt-color-mode'
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 
-// Locale and timezone are pinned so a screenshot of a date or a currency looks the
-// same on every machine and in CI. Change these to match the product's market.
 const LOCALE = 'en-US'
 const TIMEZONE = 'UTC'
 
-// Clerk test accounts, matching the table in CLAUDE.md. `anon` is the signed-out
-// visitor and needs no entry. Add a role here to make `--as <role>` work.
 const ROLES = {
   owner: 'admin+clerk_test@avit.dev'
 }
 
-// A named screen is a deep link plus the role that can open it. Add one whenever a
-// screenshot needs more than a path to reach — that click sequence is the slow part.
 const SCREENS = {
   landing: { path: '/', role: 'anon' },
   dashboard: { path: '/app/dashboard' }
@@ -93,8 +73,6 @@ function formatSeconds(seconds) {
   return `${seconds.toFixed(1)}s`
 }
 
-// Only the phases that cost something are worth reading, so a warm capture prints
-// "open 3.9s · shot 0.4s" and a cold one shows where the extra time went.
 function describePhases(phases) {
   const parts = Object.entries(phases)
     .filter(([, seconds]) => seconds >= 0.05)
@@ -245,8 +223,6 @@ function resolveTargets(options) {
       }
     }
 
-    // --responsive answers "how does it look on both", which is one session and one
-    // browser away — so it costs a page load, not a second run.
     if (options.isResponsive) {
       return [view('-desktop', options.viewport, false), view('-mobile', MOBILE_VIEWPORT, true)]
     }
@@ -307,8 +283,6 @@ async function waitForServer(port) {
   fail(`Dev server did not answer on port ${port} within ${SERVER_BOOT_TIMEOUT_MS / 1000}s. See ${LOG_FILE}.`)
 }
 
-// The lock records the working copy that started the server: another checkout's dev
-// server answers "/" exactly like ours, so the port alone proves nothing.
 async function findRunningServer() {
   const lock = readLock()
   if (!lock || lock.cwd !== ROOT || !isProcessAlive(lock.pid)) return null
@@ -319,8 +293,6 @@ async function findRunningServer() {
 async function startServer(port) {
   mkdirSync(SHOT_DIR, { recursive: true })
   const log = openSync(LOG_FILE, 'a')
-  // Detached so the server survives this command and the next shot reuses it —
-  // a warm dev server is the difference between 3 seconds and 90.
   const child = spawn('pnpm', ['run', 'dev'], {
     cwd: ROOT,
     detached: true,
@@ -370,8 +342,6 @@ let isClerkReady = false
 
 async function setupClerk() {
   if (isClerkReady) return
-  // Clerk's helpers read their own variable names; the app stores the same keys
-  // under NUXT_ names.
   process.env.CLERK_PUBLISHABLE_KEY = process.env.CLERK_PUBLISHABLE_KEY || process.env.NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY
   process.env.CLERK_SECRET_KEY = process.env.CLERK_SECRET_KEY || process.env.NUXT_CLERK_SECRET_KEY
   if (!process.env.CLERK_SECRET_KEY) {
@@ -390,8 +360,6 @@ function isSessionFresh(role) {
   return existsSync(file) && Date.now() - statSync(file).mtimeMs < SESSION_MAX_AGE_MS
 }
 
-// Signing in costs a live round trip to Clerk's development instance, so each role
-// signs in once and every later shot replays the stored session.
 async function ensureSession(browser, role, baseURL, isForced) {
   const file = sessionPath(role)
   if (!isForced && isSessionFresh(role)) return file
@@ -400,8 +368,6 @@ async function ensureSession(browser, role, baseURL, isForced) {
   console.log(`Signing in as ${role} (${ROLES[role]}) — cached for the next 6 hours.`)
   const context = await browser.newContext({ baseURL })
   const page = await context.newPage()
-  // 'commit' avoids net::ERR_ABORTED when Clerk answers the first request with a
-  // __clerk_handshake redirect; clerk.loaded() still gates on Clerk itself.
   await page.goto('/', { waitUntil: 'commit' })
   await clerk.loaded({ page })
   await clerk.signIn({ page, emailAddress: ROLES[role] })
@@ -426,18 +392,12 @@ async function openContext(browser, target, options, baseURL, statePath) {
     timezoneId: TIMEZONE
   })
 
-  // Fix the theme up front so the first paint is already in the right mode — letting
-  // the color-mode script decide produces a light flash in a dark screenshot.
   await context.addInitScript(([colorKey, colorValue]) => {
     try {
       window.localStorage.setItem(colorKey, colorValue)
-    } catch {
-      // Some origins reject storage; the shot is still worth taking.
-    }
+    } catch {}
   }, [COLOR_MODE_KEY, options.isDark ? 'dark' : 'light'])
 
-  // The Nuxt devtools badge floats over the bottom of every dev-server page and
-  // lands in the middle of the shot.
   await context.addInitScript(() => {
     function hideDevtools() {
       if (document.getElementById('__shot_hide_devtools')) return
@@ -456,8 +416,6 @@ async function openContext(browser, target, options, baseURL, statePath) {
 async function settle(page, timeout = 15_000) {
   await page.waitForLoadState('domcontentloaded').catch(() => {})
   await page.waitForLoadState('networkidle', { timeout }).catch(() => {})
-  // Skeletons are the project's loading state, so an empty skeleton count is the
-  // signal that the data landed.
   await page.waitForFunction(() => document.querySelectorAll('.animate-pulse').length === 0, null, { timeout }).catch(() => {})
   await page.evaluate(() => document.fonts?.ready).catch(() => {})
   await page.waitForTimeout(300)
@@ -468,7 +426,6 @@ async function isSessionActive(page) {
     await page.waitForFunction(() => Boolean(window.Clerk?.loaded), null, { timeout: 8_000 })
     return await page.evaluate(() => Boolean(window.Clerk?.user))
   } catch {
-    // Clerk never announced itself — do not guess the session is dead and re-sign in.
     return true
   }
 }
@@ -522,10 +479,6 @@ async function runAction(page, action) {
   await settle(page, 8_000)
 }
 
-// Swaps one string for another in every text node, for a capture that has to carry a
-// chosen identity rather than the seed's — a hand-out or a mockup where the seeded name
-// and its +clerk_test address would be wrong. It runs after the actions and just before
-// the shot, so text a click revealed is covered too.
 async function applyRelabels(page, relabels) {
   if (relabels.length === 0) return
   await page.evaluate((pairs) => {
@@ -537,8 +490,6 @@ async function applyRelabels(page, relabels) {
       }
     }
 
-    // A pre-filled field holds its text in a property rather than a text node, so the
-    // walk above never sees it.
     for (const field of document.querySelectorAll('input, textarea')) {
       for (const [from, to] of pairs) {
         if (field.value?.includes(from)) field.value = field.value.replaceAll(from, to)

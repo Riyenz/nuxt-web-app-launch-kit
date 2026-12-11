@@ -48,4 +48,19 @@ const doSomething = () => "something";
 :icon="'i-hugeicons-lock-password'"
 ```
 
+## Comments
+
+**IMPORTANT**: Don't write comments in code. A name, a type or a test says it instead, and none of them go stale.
+
+```typescript
+// ❌ Incorrect
+// Retry because PGlite shares one session between connections
+const max = 1
+
+// ✅ Correct
+const PGLITE_SHARED_SESSION_POOL_MAX = 1
+```
+
+Only directives that a tool reads stay: `// @ts-check`, `eslint-disable` and `@ts-expect-error`. The `launch-kit/no-comments` lint rule (`eslint-rules/no-comments.mjs`) rejects every other comment in JavaScript, TypeScript and Vue files, and `pnpm lint --fix` deletes them.
+
 See [agent-workflow.md](agent-workflow.md) for the complete validation workflow.

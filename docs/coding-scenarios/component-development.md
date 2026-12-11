@@ -1,39 +1,63 @@
-# Component Development
+# Building UI
 
-Step-by-step workflow for creating Nuxt components.
+Every piece of UI is a Nuxt UI component, so the whole app looks the same and its look is set in one place.
+
+## Rules
+
+- Use a Nuxt UI component for anything a user sees or clicks: `UButton`, `UCard`, `UBadge`, `UAvatar`, `UFieldGroup`, `UInput`, `UTable`, `UDropdownMenu`, `UModal`. The full list is at <https://ui.nuxt.com/components>.
+- Plain elements are for layout and text only: a `<div>` with flex, grid, gap or padding classes, headings and paragraphs.
+- Don't create custom components in `app/components/`. Compose Nuxt UI components in the page.
+- Don't restyle one use of a component with classes. Change its look for the whole app in `app/app.config.ts`.
+- If no Nuxt UI component fits, stop and ask before building one.
+
+Lint enforces these rules in `app/`. It rejects raw `<button>`, `<a>`, `<input>`, `<select>`, `<textarea>`, `<form>`, `<label>`, `<table>`, `<hr>`, `<progress>`, `<kbd>` and `<dialog>` elements, any `class`, `style`, `:class`, `:style` or `:ui` on a Nuxt UI component other than `UIcon`, and any file in `app/components/`. The rules live in `eslint.config.mjs`.
+
+The app shell in `app/layouts/app.vue` shows the pattern: `UDashboardGroup` holds a `UDashboardSidebar` with `UNavigationMenu`s, and each page under `app/pages/app/` is a `UDashboardPanel` with its own `UDashboardNavbar`.
 
 ## Workflow
 
-1. Read existing components for patterns
-2. Create in `app/components/`
-3. Follow Nuxt UI patterns
-4. Validate (lint + typecheck)
-5. Test rendering
-6. Mark complete
+1. Find the Nuxt UI component for the job.
+2. Compose it in the page under `app/pages/`.
+3. If every use needs a different look, change it in `app/app.config.ts`.
+4. Validate: `pnpm run lint` and `pnpm run typecheck`.
+5. Look at it: `pnpm shot <screen>`. See [App Screenshots](../screenshots.md).
+
+## Example
+
+`app/pages/app/dashboard.vue` builds its stat cards from `UCard`, `UAvatar` and `UBadge`, and its toolbar from `UFieldGroup` and `UButton`.
 
 ## Fetching Data
 
-Use `useFetch` composable to fetch data from API endpoints:
+`useFetch` returns `status`, not `isPending`. Show each state with a Nuxt UI component:
 
 ```vue
 <template>
-  <div v-if="isPending">Loading...</div>
-  <div v-else-if="error">Error: {{ error.message }}</div>
-  <div v-else>
-    <div v-for="item in data" :key="item.id">
-      {{ item.name }}
-    </div>
+  <USkeleton
+    v-if="status === 'pending'"
+    class="h-24"
+  />
+  <UAlert
+    v-else-if="error"
+    color="error"
+    :title="error.message"
+  />
+  <div
+    v-else
+    class="grid gap-4"
+  >
+    <UCard
+      v-for="user in users"
+      :key="user.id"
+    >
+      <UUser
+        :name="user.name ?? user.email"
+        :description="user.email"
+      />
+    </UCard>
   </div>
 </template>
 
-<script setup>
-const { data, isPending, error } = await useFetch("/api/endpoint");
+<script lang="ts" setup>
+const { data: users, status, error } = await useFetch('/api/users')
 </script>
 ```
-
-## Tips
-
-- Components auto-import in Nuxt
-- Use Nuxt UI components when available
-- Follow existing component patterns for consistency
-- Handle loading and error states when fetching data

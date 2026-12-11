@@ -3,19 +3,6 @@ import { appendFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-// Maps a pull request's diff to the E2E specs it can actually affect, so a PR that
-// only touches one page doesn't pay for the whole suite. Three outcomes:
-//
-//   1. A file matches a RULE       -> run that rule's specs.
-//   2. A file matches FULL_SUITE   -> run everything (it's shared infrastructure).
-//   3. A runtime file matches       -> run everything. An unclassified runtime file is
-//      neither a rule nor NO_E2E      assumed dangerous; that fallback is what makes it
-//                                     safe to leave rules incomplete.
-//
-// Anything in NO_E2E_COVERAGE_PATTERNS is known to have no E2E signal and is skipped
-// without triggering the fallback. Keep that list honest: a file listed there that
-// really does affect a spec turns a red build green.
-
 const ALL_SPECS = readdirSync(new URL('../../tests/e2e/', import.meta.url))
   .filter(function isSpec(file) {
     return file.endsWith('.spec.ts')
@@ -25,7 +12,6 @@ const ALL_SPECS = readdirSync(new URL('../../tests/e2e/', import.meta.url))
   })
   .sort()
 
-// Every spec that renders inside the /app shell (sidebar, navbar, auth guard).
 const APP_SPECS = [
   'tests/e2e/dashboard.spec.ts',
   'tests/e2e/users-api.spec.ts'
@@ -55,7 +41,7 @@ const RULES = [
   {
     name: 'app shell',
     patterns: [
-      /^app\/components\/App(Navbar|Sidebar)\.vue$/,
+      /^app\/stores\/(notifications|sidebar)\.ts$/,
       /^app\/layouts\/app\.vue$/
     ],
     specs: APP_SPECS
@@ -78,7 +64,6 @@ const RULES = [
   }
 ]
 
-// Shared infrastructure: a change here can move any spec, so don't try to be clever.
 const FULL_SUITE_PATTERNS = [
   /^\.github\/workflows\/e2e\.yml$/,
   /^app\/app\.config\.ts$/,
@@ -106,8 +91,6 @@ const FULL_SUITE_PATTERNS = [
   /^vitest\.config\.ts$/
 ]
 
-// Known to carry no E2E signal. Specs assert on role/text/testid, never on computed
-// styles, so a CSS-only diff proves nothing either way.
 const NO_E2E_COVERAGE_PATTERNS = [
   /^\.claude\//,
   /^\.github\/(?!workflows\/e2e\.yml$)/,
@@ -143,8 +126,6 @@ export function selectE2eTests(changedFiles) {
   const directSpecs = files.filter(function isDirectSpec(file) {
     return ALL_SPECS.includes(file)
   })
-  // A spec file that isn't on disk anymore (renamed or deleted in this PR) can't be
-  // mapped, so fall back rather than silently dropping its coverage.
   const unknownSpecFiles = files.filter(function isUnknownSpec(file) {
     return /^tests\/e2e\/[^/]+\.spec\.ts$/.test(file) && !ALL_SPECS.includes(file)
   })

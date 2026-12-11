@@ -1,8 +1,5 @@
 import { useClerk } from '@clerk/vue'
 
-// Clerk resolves the session in the browser a moment after the app boots. A guard that
-// lets a navigation through while the session is still loading never gets a second look,
-// so it has to wait for Clerk before it decides.
 const CLERK_TIMEOUT_MS = 10_000
 const CLERK_HANDLE_POLL_MS = 100
 
@@ -17,17 +14,12 @@ export interface ClerkSessionHandle {
   openSignIn?: () => void
 }
 
-// `useAuth()` refs are only wired to live Clerk state when a component resolved them. A
-// navigation started from a plugin watcher (the redirect out of the sign-in modal) sees
-// them frozen at "not loaded". The Clerk instance on window carries the same facts and is
-// always live.
 function readClerkSession(clerkRef: ReturnType<typeof useClerk>): ClerkSessionHandle | null {
   const fromWindow = (window as unknown as { Clerk?: ClerkSessionHandle }).Clerk
   return fromWindow ?? (clerkRef.value as ClerkSessionHandle | null | undefined) ?? null
 }
 
 export async function waitForClerkHandle() {
-  // useClerk() reads the Vue app's injection context, which is gone after the first await.
   const clerkRef = useClerk()
   const startedAt = Date.now()
 
@@ -51,7 +43,6 @@ export function waitForClerkLoad(clerk: ClerkSessionHandle) {
   }
 
   return new Promise<void>(function waitForStatus(resolve) {
-    // If Clerk never answers, stop waiting: the caller treats the visitor as signed out.
     const timer = setTimeout(finish, CLERK_TIMEOUT_MS)
     clerk.on?.('status', onStatus)
 

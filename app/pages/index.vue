@@ -1,8 +1,8 @@
 <template>
-  <div class="text-slate-900">
+  <div class="text-default">
     <section
       id="home"
-      class="relative overflow-hidden bg-[#0f2028] text-white"
+      class="dark relative overflow-hidden bg-[#0f2028] text-default"
     >
       <div
         class="
@@ -14,276 +14,253 @@
       <div
         class="
           pointer-events-none absolute top-16 -left-24 size-72 rounded-full
-          bg-blue-400/30 blur-[120px]
+          bg-primary/30 blur-[120px]
         "
       />
       <div
         class="
           pointer-events-none absolute top-0 right-0 size-72 rounded-full
-          bg-blue-500/25 blur-[140px]
+          bg-primary/25 blur-[140px]
         "
       />
 
-      <UContainer
-        class="
-          relative z-10 px-4 pt-6 pb-24
-          sm:px-6
-          lg:px-8
-        "
-      >
-        <header
-          class="
-            rounded-lg border border-white/20 bg-white/5 px-4 py-3
-            backdrop-blur-sm
-          "
-        >
-          <div class="flex items-center justify-between gap-4">
-            <NuxtLink
-              to="/"
-              class="flex items-center gap-2"
-            >
-              <span
+      <UContainer>
+        <div class="relative z-10 pt-6 pb-24">
+          <header
+            class="
+              rounded-lg border border-white/20 bg-white/5 px-4 py-3
+              backdrop-blur-sm
+            "
+          >
+            <div class="flex items-center justify-between gap-4">
+              <NuxtLink
+                to="/"
+                class="flex items-center gap-2"
+              >
+                <span
+                  class="
+                    flex size-9 items-center justify-center rounded-lg
+                    bg-primary/20 text-primary
+                  "
+                >
+                  <UIcon
+                    name="hugeicons:building-03"
+                    class="size-5"
+                  />
+                </span>
+                <span
+                  class="text-sm font-semibold tracking-wide text-highlighted"
+                >LaunchKit</span>
+              </NuxtLink>
+
+              <nav
                 class="
-                  flex size-9 items-center justify-center rounded-lg
-                  bg-blue-400/20 text-blue-200
+                  hidden items-center gap-7
+                  md:flex
                 "
               >
-                <UIcon
-                  name="hugeicons:building-03"
-                  class="size-5"
-                />
-              </span>
-              <span class="text-sm font-semibold tracking-wide text-white">LaunchKit</span>
-            </NuxtLink>
+                <NuxtLink
+                  v-for="item in navLinks"
+                  :key="item.label"
+                  :to="item.to"
+                  class="
+                    text-sm text-muted transition-colors
+                    hover:text-highlighted
+                  "
+                >
+                  {{ item.label }}
+                </NuxtLink>
+              </nav>
 
-            <nav
+              <div class="flex items-center gap-2">
+                <UButton
+                  v-if="isSignedIn"
+                  to="/app/dashboard"
+                  label="Dashboard"
+                  icon="hugeicons:dashboard-browsing"
+                  size="sm"
+                  color="primary"
+                />
+                <UButton
+                  v-else
+                  label="Login"
+                  icon="hugeicons:login-02"
+                  size="sm"
+                  variant="outline"
+                  color="neutral"
+                  @click="openLogin"
+                />
+              </div>
+            </div>
+          </header>
+
+          <div class="mx-auto mt-20 max-w-3xl text-center">
+            <UBadge
+              variant="outline"
+              color="primary"
+              label="SaaS Boilerplate"
+            />
+
+            <h1
               class="
-                hidden items-center gap-7
-                md:flex
+                mt-6 text-4xl/tight font-semibold text-highlighted
+                sm:text-5xl
+                lg:text-6xl
               "
             >
-              <NuxtLink
-                v-for="item in navLinks"
-                :key="item.label"
-                :to="item.to"
-                class="
-                  text-sm text-white/75 transition-colors
-                  hover:text-white
-                "
-              >
-                {{ item.label }}
-              </NuxtLink>
-            </nav>
+              Cross-app delivery made simple.
+            </h1>
+            <p
+              class="
+                mx-auto mt-6 max-w-2xl text-base text-muted
+                sm:text-lg
+              "
+            >
+              Ship secure SaaS products faster with a production-ready Nuxt foundation including auth,
+              database tooling, and polished UI patterns.
+            </p>
 
-            <div class="flex items-center gap-2">
+            <div
+              class="
+                mt-10 flex flex-col justify-center gap-4
+                sm:flex-row
+              "
+            >
               <UButton
                 v-if="isSignedIn"
                 to="/app/dashboard"
-                label="Dashboard"
+                label="Open dashboard"
                 icon="hugeicons:dashboard-browsing"
-                size="sm"
-                color="primary"
+                size="xl"
               />
               <UButton
                 v-else
-                label="Login"
+                label="Start with login"
                 icon="hugeicons:login-02"
-                size="sm"
+                size="xl"
+                @click="openLogin"
+              />
+              <UButton
+                label="Read docs"
+                to="https://github.com/Riyenz/nuxt-web-app-launch-kit"
+                target="_blank"
+                icon="hugeicons:github"
+                size="xl"
                 variant="outline"
                 color="neutral"
-                class="
-                  border-white/30 bg-white/10 text-white
-                  hover:bg-white/20
-                "
-                @click="openLogin"
               />
             </div>
           </div>
-        </header>
 
-        <div class="mx-auto mt-20 max-w-3xl text-center">
-          <UBadge
-            variant="outline"
-            color="primary"
-            class="border-blue-300/40 bg-blue-500/15 text-blue-100"
-            label="SaaS Boilerplate"
-          />
-
-          <h1
-            class="
-              mt-6 text-4xl/tight font-semibold
-              sm:text-5xl
-              lg:text-6xl
-            "
-          >
-            Cross-app delivery made simple.
-          </h1>
-          <p
-            class="
-              mx-auto mt-6 max-w-2xl text-base text-white/75
-              sm:text-lg
-            "
-          >
-            Ship secure SaaS products faster with a production-ready Nuxt foundation including auth,
-            database tooling, and polished UI patterns.
-          </p>
-
-          <div
-            class="
-              mt-10 flex flex-col justify-center gap-4
-              sm:flex-row
-            "
-          >
-            <UButton
-              v-if="isSignedIn"
-              to="/app/dashboard"
-              label="Open dashboard"
-              icon="hugeicons:dashboard-browsing"
-              size="xl"
-            />
-            <UButton
-              v-else
-              label="Start with login"
-              icon="hugeicons:login-02"
-              size="xl"
-              @click="openLogin"
-            />
-            <UButton
-              label="Read docs"
-              to="https://github.com/Riyenz/nuxt-web-app-launch-kit"
-              target="_blank"
-              icon="hugeicons:github"
-              size="xl"
-              variant="outline"
-              color="neutral"
-              class="
-                border-white/35 bg-white/10 text-white
-                hover:bg-white/20
-              "
-            />
-          </div>
-        </div>
-
-        <div class="relative mx-auto mt-16 max-w-5xl px-4 pb-10">
-          <div
-            class="
-              mx-auto max-w-2xl rounded-lg border border-white/15 bg-white/95
-              p-5 text-slate-900 shadow-2xl shadow-black/20
-              sm:p-7
-            "
-          >
-            <div
-              class="
-                flex flex-col gap-6
-                sm:flex-row sm:items-center sm:justify-between
-              "
-            >
-              <div>
-                <p
+          <div class="relative mx-auto mt-16 max-w-5xl px-4 pb-10">
+            <div class="mx-auto max-w-2xl">
+              <UCard>
+                <div
                   class="
-                    text-xs font-medium tracking-[0.2em] text-slate-500
-                    uppercase
+                    flex flex-col gap-6
+                    sm:flex-row sm:items-center sm:justify-between
                   "
                 >
-                  Build velocity
-                </p>
-                <p
-                  class="
-                    mt-2 text-2xl font-semibold text-slate-900
-                    sm:text-3xl
-                  "
-                >
-                  4x faster project launch
-                </p>
-              </div>
-              <div
-                class="grid grid-cols-2 gap-2 text-sm text-slate-600"
-              >
-                <div class="rounded-lg bg-slate-50 p-2">
-                  Nuxt 4 + UI 4
+                  <div>
+                    <p
+                      class="
+                        text-xs font-medium tracking-[0.2em] text-muted
+                        uppercase
+                      "
+                    >
+                      Build velocity
+                    </p>
+                    <p
+                      class="
+                        mt-2 text-2xl font-semibold text-highlighted
+                        sm:text-3xl
+                      "
+                    >
+                      4x faster project launch
+                    </p>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 text-sm text-toned">
+                    <div class="rounded-lg bg-elevated p-2">
+                      Nuxt 4 + UI 4
+                    </div>
+                    <div class="rounded-lg bg-elevated p-2">
+                      Clerk Auth
+                    </div>
+                    <div class="rounded-lg bg-elevated p-2">
+                      Prisma ORM
+                    </div>
+                    <div class="rounded-lg bg-elevated p-2">
+                      Deploy-ready
+                    </div>
+                  </div>
                 </div>
-                <div class="rounded-lg bg-slate-50 p-2">
-                  Clerk Auth
-                </div>
-                <div class="rounded-lg bg-slate-50 p-2">
-                  Prisma ORM
-                </div>
-                <div class="rounded-lg bg-slate-50 p-2">
-                  Deploy-ready
-                </div>
-              </div>
+              </UCard>
             </div>
-          </div>
 
-          <UCard
-            class="
-              pointer-events-none absolute -bottom-8 -left-12 hidden w-44
-              border-white/50 bg-white text-slate-900 shadow-xl
-              lg:block
-            "
-          >
-            <p class="text-xs text-slate-500">
-              New installs
-            </p>
-            <p class="mt-2 text-xl font-semibold">
-              2,340
-            </p>
-            <p class="mt-1 text-xs text-blue-600">
-              +12.4% this week
-            </p>
-          </UCard>
-
-          <UCard
-            class="
-              pointer-events-none absolute -right-16 -bottom-10 hidden w-52
-              border-white/50 bg-white text-slate-900 shadow-xl
-              lg:block
-            "
-          >
-            <p class="text-xs text-slate-500">
-              Current status
-            </p>
-            <p class="mt-2 text-base font-semibold">
-              Ready for production
-            </p>
             <div
               class="
-                mt-3 inline-flex items-center gap-2 rounded-lg bg-blue-100 px-3
-                py-1 text-xs font-medium text-blue-700
+                pointer-events-none absolute -bottom-8 -left-12 hidden w-44
+                lg:block
               "
             >
-              <span class="size-2 rounded-full bg-blue-500" />
-              Stable release
+              <UCard>
+                <p class="text-xs text-muted">
+                  New installs
+                </p>
+                <p class="mt-2 text-xl font-semibold text-highlighted">
+                  2,340
+                </p>
+                <p class="mt-1 text-xs text-primary">
+                  +12.4% this week
+                </p>
+              </UCard>
             </div>
-          </UCard>
+
+            <div
+              class="
+                pointer-events-none absolute -right-16 -bottom-10 hidden w-52
+                lg:block
+              "
+            >
+              <UCard>
+                <p class="text-xs text-muted">
+                  Current status
+                </p>
+                <p class="mt-2 text-base font-semibold text-highlighted">
+                  Ready for production
+                </p>
+                <div class="mt-3">
+                  <UBadge
+                    label="Stable release"
+                    color="primary"
+                    variant="soft"
+                  />
+                </div>
+              </UCard>
+            </div>
+          </div>
         </div>
       </UContainer>
     </section>
 
     <section
       id="clients"
-      class="scroll-mt-28 bg-white py-20"
+      class="scroll-mt-28 bg-default py-20"
     >
-      <UContainer
-        class="
-          px-4
-          sm:px-6
-          lg:px-8
-        "
-      >
+      <UContainer>
         <div class="text-center">
-          <p class="text-sm tracking-[0.24em] text-slate-500 uppercase">
+          <p class="text-sm tracking-[0.24em] text-muted uppercase">
             Trusted by SaaS teams
           </p>
           <h2
             class="
-              mt-3 text-3xl font-semibold text-slate-900
+              mt-3 text-3xl font-semibold text-highlighted
               sm:text-4xl
             "
           >
             Our Recent Clients & Partners
           </h2>
-          <p class="mt-3 text-slate-600">
+          <p class="mt-3 text-muted">
             Join thousands of product teams shipping faster.
           </p>
         </div>
@@ -300,7 +277,7 @@
             :key="client.name"
             class="
               flex items-center justify-center gap-2 rounded-2xl border
-              border-slate-200 bg-slate-50 p-4 text-slate-600
+              border-default bg-elevated p-4 text-toned
             "
           >
             <UIcon
@@ -315,15 +292,9 @@
 
     <section
       id="features"
-      class="scroll-mt-28 bg-[#f4f7f8] py-20"
+      class="scroll-mt-28 bg-muted py-20"
     >
-      <UContainer
-        class="
-          px-4
-          sm:px-6
-          lg:px-8
-        "
-      >
+      <UContainer>
         <div class="mx-auto max-w-2xl text-center">
           <UBadge
             label="Features"
@@ -332,49 +303,27 @@
           />
           <h2
             class="
-              mt-5 text-3xl font-semibold text-slate-900
+              mt-5 text-3xl font-semibold text-highlighted
               sm:text-5xl
             "
           >
             Banking-grade polish for a SaaS launch stack
           </h2>
-          <p class="mt-4 text-slate-600">
+          <p class="mt-4 text-muted">
             Keep the look and confidence of high-end fintech pages while staying focused on your own SaaS product story.
           </p>
         </div>
 
-        <div
-          class="
-            mt-12 grid gap-5
-            md:grid-cols-2
-            lg:grid-cols-3
-          "
-        >
-          <UCard
-            v-for="feature in features"
-            :key="feature.title"
-            class="border-slate-200/80 bg-white"
-          >
-            <div class="space-y-4">
-              <span
-                class="
-                  inline-flex size-11 items-center justify-center rounded-lg
-                  bg-blue-100 text-blue-700
-                "
-              >
-                <UIcon
-                  :name="feature.icon"
-                  class="size-5"
-                />
-              </span>
-              <h3 class="text-lg font-semibold text-slate-900">
-                {{ feature.title }}
-              </h3>
-              <p class="text-sm/relaxed text-slate-600">
-                {{ feature.description }}
-              </p>
-            </div>
-          </UCard>
+        <div class="mt-12">
+          <UPageGrid>
+            <UPageCard
+              v-for="feature in features"
+              :key="feature.title"
+              :icon="feature.icon"
+              :title="feature.title"
+              :description="feature.description"
+            />
+          </UPageGrid>
         </div>
       </UContainer>
     </section>
@@ -382,123 +331,56 @@
     <section
       id="pricing"
       class="
-        relative scroll-mt-28 overflow-hidden bg-[#0f2028] py-24 text-white
+        dark relative scroll-mt-28 overflow-hidden bg-[#0f2028] py-24
+        text-default
       "
     >
       <div
         class="
           pointer-events-none absolute top-0 left-0 size-72 rounded-full
-          bg-blue-400/20 blur-[120px]
+          bg-primary/20 blur-[120px]
         "
       />
       <div
         class="
           pointer-events-none absolute right-0 bottom-0 size-72 rounded-full
-          bg-blue-500/15 blur-[120px]
+          bg-primary/15 blur-[120px]
         "
       />
 
-      <UContainer
-        class="
-          relative z-10 px-4
-          sm:px-6
-          lg:px-8
-        "
-      >
-        <div class="mx-auto max-w-2xl text-center">
-          <UBadge
-            label="Pricing"
-            color="primary"
-            variant="soft"
-            class="text-emerald-100"
-          />
-          <h2
-            class="
-              mt-6 text-3xl font-semibold
-              sm:text-5xl
-            "
-          >
-            Select a plan that scales with your launch
-          </h2>
-          <p class="mt-4 text-white/75">
-            Predictable plans designed for founders and product teams shipping with Nuxt.
-          </p>
-        </div>
+      <UContainer>
+        <div class="relative z-10">
+          <div class="mx-auto max-w-2xl text-center">
+            <UBadge
+              label="Pricing"
+              color="primary"
+              variant="soft"
+            />
+            <h2
+              class="
+                mt-6 text-3xl font-semibold text-highlighted
+                sm:text-5xl
+              "
+            >
+              Select a plan that scales with your launch
+            </h2>
+            <p class="mt-4 text-muted">
+              Predictable plans designed for founders and product teams shipping with Nuxt.
+            </p>
+          </div>
 
-        <div
-          class="
-            mt-12 grid gap-6
-            lg:grid-cols-3
-          "
-        >
-          <UCard
-            v-for="plan in plans"
-            :key="plan.name"
-            :class="plan.featured ? `
-              border-blue-300/50 bg-blue-400/10 shadow-2xl shadow-blue-950/40
-            ` : `border-white/15 bg-white/5`"
-          >
-            <div class="space-y-6">
-              <div>
-                <p
-                  class="
-                    text-sm font-medium tracking-[0.18em] text-white/70
-                    uppercase
-                  "
-                >
-                  {{ plan.name }}
-                </p>
-                <p class="mt-3 text-4xl font-semibold">
-                  {{ plan.price }}
-                </p>
-                <p class="mt-2 text-sm text-white/70">
-                  {{ plan.description }}
-                </p>
-              </div>
-
-              <ul class="space-y-2 text-sm text-white/85">
-                <li
-                  v-for="item in plan.items"
-                  :key="item"
-                  class="flex items-center gap-2"
-                >
-                  <UIcon
-                    name="hugeicons:tick-02"
-                    class="size-4 text-blue-300"
-                  />
-                  <span>{{ item }}</span>
-                </li>
-              </ul>
-
-              <UButton
-                :label="plan.cta"
-                block
-                size="lg"
-                :variant="plan.featured ? 'solid' : 'outline'"
-                :color="plan.featured ? 'primary' : 'neutral'"
-                :class="plan.featured ? '' : `
-                  border-white/35 bg-white/10 text-white
-                  hover:bg-white/20
-                `"
-                @click="handlePrimaryAction"
-              />
-            </div>
-          </UCard>
+          <div class="mt-12">
+            <UPricingPlans :plans="plans" />
+          </div>
         </div>
       </UContainer>
     </section>
 
     <section
       id="feedback"
-      class="scroll-mt-28 bg-white py-20"
+      class="scroll-mt-28 bg-default py-20"
     >
-      <UContainer
-        class="
-          px-4
-          sm:px-6
-          lg:px-8
-        "
-      >
+      <UContainer>
         <div class="mx-auto max-w-2xl text-center">
           <UBadge
             label="Testimonials"
@@ -507,13 +389,13 @@
           />
           <h2
             class="
-              mt-5 text-3xl font-semibold text-slate-900
+              mt-5 text-3xl font-semibold text-highlighted
               sm:text-5xl
             "
           >
             Real Feedback from SaaS Builders
           </h2>
-          <p class="mt-4 text-slate-600">
+          <p class="mt-4 text-muted">
             Teams using this boilerplate report faster releases and cleaner onboarding.
           </p>
         </div>
@@ -528,21 +410,20 @@
           <UCard
             v-for="item in testimonials"
             :key="item.name"
-            class="border-slate-200 bg-slate-50"
           >
-            <p class="text-sm/relaxed text-slate-700">
+            <p class="text-sm/relaxed text-toned">
               "{{ item.quote }}"
             </p>
             <div class="mt-5 flex items-center justify-between">
               <div>
-                <p class="text-sm font-semibold text-slate-900">
+                <p class="text-sm font-semibold text-highlighted">
                   {{ item.name }}
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-muted">
                   {{ item.role }}
                 </p>
               </div>
-              <div class="flex items-center gap-1 text-amber-500">
+              <div class="flex items-center gap-1 text-warning">
                 <UIcon
                   v-for="star in 5"
                   :key="`${item.name}-${star}`"
@@ -558,32 +439,26 @@
 
     <section
       id="cta"
-      class="scroll-mt-28 bg-[#f4f7f8] py-20"
+      class="scroll-mt-28 bg-muted py-20"
     >
-      <UContainer
-        class="
-          px-4
-          sm:px-6
-          lg:px-8
-        "
-      >
+      <UContainer>
         <div
           class="
-            relative overflow-hidden rounded-lg bg-[#10252f] px-6 py-16
-            text-center text-white
+            dark relative overflow-hidden rounded-lg bg-[#10252f] px-6 py-16
+            text-center text-default
             sm:px-10
           "
         >
           <div
             class="
               pointer-events-none absolute top-0 -left-16 size-60 rounded-full
-              bg-blue-400/20 blur-[100px]
+              bg-primary/20 blur-[100px]
             "
           />
           <div
             class="
               pointer-events-none absolute -right-16 bottom-0 size-60
-              rounded-full bg-blue-500/20 blur-[120px]
+              rounded-full bg-primary/20 blur-[120px]
             "
           />
           <div class="relative z-10 mx-auto max-w-2xl">
@@ -591,17 +466,16 @@
               label="Get Started"
               color="primary"
               variant="soft"
-              class="text-emerald-100"
             />
             <h2
               class="
-                mt-6 text-3xl font-semibold
+                mt-6 text-3xl font-semibold text-highlighted
                 sm:text-5xl
               "
             >
               Empower your next SaaS launch
             </h2>
-            <p class="mt-4 text-white/75">
+            <p class="mt-4 text-muted">
               Clone once, customize quickly, and deliver production-ready apps with less setup overhead.
             </p>
             <div
@@ -632,10 +506,6 @@
                 size="xl"
                 variant="outline"
                 color="neutral"
-                class="
-                  border-white/35 bg-white/10 text-white
-                  hover:bg-white/20
-                "
               />
             </div>
           </div>
@@ -645,15 +515,9 @@
 
     <section
       id="footer"
-      class="bg-[#0a151a] py-16 text-white"
+      class="dark bg-[#0a151a] py-16 text-default"
     >
-      <UContainer
-        class="
-          px-4
-          sm:px-6
-          lg:px-8
-        "
-      >
+      <UContainer>
         <div
           class="
             grid gap-10 border-b border-white/10 pb-12
@@ -665,7 +529,7 @@
               <span
                 class="
                   flex size-10 items-center justify-center rounded-lg
-                  bg-blue-400/20 text-blue-200
+                  bg-primary/20 text-primary
                 "
               >
                 <UIcon
@@ -673,9 +537,9 @@
                   class="size-5"
                 />
               </span>
-              <span class="text-lg font-semibold">Nuxt Launch Kit</span>
+              <span class="text-lg font-semibold text-highlighted">Nuxt Launch Kit</span>
             </div>
-            <p class="mt-4 max-w-sm text-sm text-white/70">
+            <p class="mt-4 max-w-sm text-sm text-muted">
               A modern SaaS boilerplate with Nuxt UI, Clerk auth, and Prisma to help you ship with confidence.
             </p>
           </div>
@@ -692,8 +556,7 @@
             >
               <h3
                 class="
-                  text-sm font-semibold tracking-[0.16em] text-white/70
-                  uppercase
+                  text-sm font-semibold tracking-[0.16em] text-muted uppercase
                 "
               >
                 {{ column.title }}
@@ -706,8 +569,8 @@
                   <NuxtLink
                     :to="link.to"
                     class="
-                      text-white/75 transition-colors
-                      hover:text-white
+                      text-toned transition-colors
+                      hover:text-highlighted
                     "
                   >
                     {{ link.label }}
@@ -720,7 +583,7 @@
 
         <div
           class="
-            mt-6 flex flex-col gap-4 text-sm text-white/60
+            mt-6 flex flex-col gap-4 text-sm text-muted
             sm:flex-row sm:items-center sm:justify-between
           "
         >
@@ -733,10 +596,6 @@
               aria-label="GitHub"
               color="neutral"
               variant="ghost"
-              class="
-                text-white/80
-                hover:text-white
-              "
             />
           </div>
         </div>
@@ -746,11 +605,11 @@
 </template>
 
 <script lang="ts" setup>
+import type { PricingPlanProps } from '@nuxt/ui'
 import { useAuth, useClerk } from '@clerk/vue'
 
 const { isSignedIn } = useAuth()
 const clerk = useClerk()
-
 const currentYear = new Date().getFullYear()
 
 const navLinks = [
@@ -807,30 +666,31 @@ const features = [
   }
 ]
 
-const plans = [
+const plans: PricingPlanProps[] = [
   {
-    name: 'Starter',
-    price: '$0 / mo',
+    title: 'Starter',
+    price: '$0',
+    billingCycle: '/ mo',
     description: 'For validating early ideas.',
-    cta: 'Use starter',
-    featured: false,
-    items: ['Core landing page', 'Auth scaffolding', 'PostgreSQL + Prisma', 'Basic docs']
+    features: ['Core landing page', 'Auth scaffolding', 'PostgreSQL + Prisma', 'Basic docs'],
+    button: { label: 'Use starter', color: 'neutral', variant: 'outline', onClick: handlePrimaryAction }
   },
   {
-    name: 'Growth',
-    price: '$49 / mo',
+    title: 'Growth',
+    price: '$49',
+    billingCycle: '/ mo',
     description: 'For teams shipping fast.',
-    cta: 'Choose growth',
-    featured: true,
-    items: ['All starter features', 'Premium templates', 'Priority updates', 'Agent workflow playbooks']
+    highlight: true,
+    features: ['All starter features', 'Premium templates', 'Priority updates', 'Agent workflow playbooks'],
+    button: { label: 'Choose growth', color: 'primary', variant: 'solid', onClick: handlePrimaryAction }
   },
   {
-    name: 'Scale',
-    price: '$99 / mo',
+    title: 'Scale',
+    price: '$99',
+    billingCycle: '/ mo',
     description: 'For multi-product orgs.',
-    cta: 'Choose scale',
-    featured: false,
-    items: ['Everything in growth', 'Team enablement guides', 'Architecture review pack', 'Advanced support']
+    features: ['Everything in growth', 'Team enablement guides', 'Architecture review pack', 'Advanced support'],
+    button: { label: 'Choose scale', color: 'neutral', variant: 'outline', onClick: handlePrimaryAction }
   }
 ]
 

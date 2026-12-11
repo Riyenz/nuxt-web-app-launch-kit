@@ -16,8 +16,6 @@ async function wakeDatabase() {
     return
   }
 
-  // @neondatabase/serverless only speaks to neon.tech; against localhost it
-  // fails and burns ~30s of exponential backoff before migrate even starts.
   if (!/neon\.tech/i.test(url)) {
     return
   }
