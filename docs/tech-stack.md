@@ -8,6 +8,7 @@
 - **Node**: 22.13 or newer (`engines`), the version CI and Vercel run
 - **UI Library**: Nuxt UI (with Tailwind CSS)
 - **Authentication**: Clerk (@clerk/nuxt)
+- **Client State**: Pinia (@pinia/nuxt)
 - **Database ORM**: Prisma with PostgreSQL (Neon adapter when deployed, node-postgres locally)
 - **Package Manager**: pnpm
 - **Linting**: ESLint with Nuxt ESLint module
@@ -41,6 +42,43 @@ Use **Nuxt UI** components for all UI elements. It's built on Tailwind CSS with 
 ### Authentication
 
 Use **Clerk** for all authentication and user management features. Configuration requires environment variables for Clerk keys.
+
+### Client State
+
+Use **Pinia** for state that more than one component reads or changes. Each store is a
+setup store in `app/stores/<name>.ts`, exported as `use<Name>Store`, and Nuxt auto-imports
+it. State that only one component uses stays a local `ref` in that component. Data from
+`useFetch` stays in the page that fetched it until a second component needs it.
+
+```ts
+// app/stores/sidebar.ts
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+
+export const useSidebarStore = defineStore('sidebar', () => {
+  const isCollapsed = ref(false)
+
+  function toggle() {
+    isCollapsed.value = !isCollapsed.value
+  }
+
+  return { isCollapsed, toggle }
+})
+```
+
+In a component, read state through `storeToRefs()` so it stays reactive, and call actions
+on the store itself:
+
+```ts
+const sidebar = useSidebarStore()
+const { isCollapsed } = storeToRefs(sidebar)
+
+sidebar.toggle()
+```
+
+Store files import `defineStore`, `ref` and `computed` by hand instead of relying on
+auto-imports, so a unit test can load them without Nuxt.
+`tests/unit/notifications-store.test.ts` shows how to test a store.
 
 ### Database Operations
 

@@ -38,7 +38,7 @@ const footer = ref<NavItem[]>([
 ])
 
 const isFinancesOpen = ref(true)
-const isCollapsed = useState('sidebar-collapsed', () => false)
+const { isCollapsed } = storeToRefs(useSidebarStore())
 
 watch(isCollapsed, (value) => {
   if (value) isFinancesOpen.value = false

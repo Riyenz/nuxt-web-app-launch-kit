@@ -13,6 +13,7 @@
 │   ├── components/               # Vue components (auto-imported)
 │   ├── layouts/                  # Layout components
 │   ├── middleware/               # auth.global.ts sends signed-out visitors on /app/** to /
+│   ├── stores/                   # Pinia stores for state shared across components (auto-imported)
 │   ├── assets/css/               # Global CSS styles
 │   ├── lib/                      # Shared utilities
 │   │   └── prisma.ts             # Prisma Client singleton instance
@@ -36,7 +37,7 @@
 
 ### Nuxt Config (`nuxt.config.ts`)
 
-- **Modules**: `@nuxt/eslint`, `@nuxt/ui`, `@clerk/nuxt`
+- **Modules**: `@nuxt/eslint`, `@nuxt/ui`, `@clerk/nuxt`, `@pinia/nuxt`
 - **DevTools**: Enabled
 - **Route rules**: Homepage (`/`) is not prerendered (`prerender: false`). `/app/**` renders in the browser only (`ssr: false`)
 - **ESLint stylistic rules**: No trailing commas (`commaDangle: 'never'`), 1TBS brace style
@@ -64,6 +65,7 @@ Nuxt provides these auto-imports and aliases:
 - `~~/` and `@@/` - The repo root
 - Components in `app/components/` are auto-imported
 - Composables in `app/composables/` are auto-imported
+- Stores in `app/stores/` are auto-imported (`useSidebarStore()`), as are `defineStore` and `storeToRefs`
 
 ## API Endpoints
 

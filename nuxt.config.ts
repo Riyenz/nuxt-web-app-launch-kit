@@ -43,7 +43,8 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',
-    '@clerk/nuxt'
+    '@clerk/nuxt',
+    '@pinia/nuxt'
   ],
 
   devtools: {

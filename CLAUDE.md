@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a **Nuxt 4 web application starter kit** featuring Nuxt UI for components, Clerk for authentication, and Prisma ORM with Neon PostgreSQL. The project uses pnpm as the package manager.
+This is a **Nuxt 4 web application starter kit** featuring Nuxt UI for components, Clerk for authentication, Pinia for shared client state, and Prisma ORM with Neon PostgreSQL. The project uses pnpm as the package manager.
 
 ## Agent Workflow
 
@@ -62,6 +62,7 @@ the worktree's own PGlite server and points `.env` at it, so plain `pnpm run dev
 4. **Database Access**: Use the named export, `import { prisma } from '../../app/lib/prisma'` (path from `server/api/`). It is server-only. Import it from `server/` and scripts, never from code that runs in the browser
 5. **Prisma Client**: Regenerate with `pnpm exec prisma generate` after schema changes
 6. **Tests**: Unit tests in `tests/unit/` (pure logic, no DB), E2E in `tests/e2e/`. Never sign in to Clerk from a spec — use the wrappers in `tests/e2e/helpers/auth.ts`, which replay a session captured once. See [Testing](docs/testing.md)
+7. **Client State**: State that more than one component uses lives in a Pinia setup store in `app/stores/`. State one component owns stays a local `ref`. Read store state through `storeToRefs()` and call actions on the store. See [Tech Stack](docs/tech-stack.md#client-state)
 
 `pnpm run lint`, `pnpm run typecheck` and the test commands print one line when they pass
 and replay everything when they fail. Add `:verbose` to any of them to see the full output.

@@ -10,56 +10,15 @@ const clerk = useClerk()
 const colorMode = useColorMode()
 
 const isDark = computed(() => colorMode.value === 'dark')
-const isSidebarCollapsed = useState('sidebar-collapsed', () => false)
 
-function toggleSidebar() {
-  isSidebarCollapsed.value = !isSidebarCollapsed.value
-}
+const sidebar = useSidebarStore()
+const { isCollapsed: isSidebarCollapsed } = storeToRefs(sidebar)
+
+const notificationsStore = useNotificationsStore()
+const { items: notifications, unreadCount } = storeToRefs(notificationsStore)
 
 function toggleTheme() {
   colorMode.preference = isDark.value ? 'light' : 'dark'
-}
-
-type Notification = {
-  id: number
-  title: string
-  description: string
-  time: string
-  icon: string
-  isUnread: boolean
-}
-
-const notifications = ref<Notification[]>([
-  {
-    id: 1,
-    title: 'New order received',
-    description: 'Order #1024 from Jane Cooper',
-    time: '2m ago',
-    icon: 'hugeicons:package',
-    isUnread: true
-  },
-  {
-    id: 2,
-    title: 'Payment successful',
-    description: '$240.00 from Acme Inc.',
-    time: '1h ago',
-    icon: 'hugeicons:credit-card',
-    isUnread: true
-  },
-  {
-    id: 3,
-    title: 'Weekly report ready',
-    description: 'Your analytics report is available',
-    time: 'Yesterday',
-    icon: 'hugeicons:chart-01',
-    isUnread: false
-  }
-])
-
-const unreadCount = computed(() => notifications.value.filter(n => n.isUnread).length)
-
-function markAllRead() {
-  notifications.value = notifications.value.map(n => ({ ...n, isUnread: false }))
 }
 
 const profileItems = computed<DropdownMenuItem[][]>(() => [
@@ -100,7 +59,7 @@ const profileItems = computed<DropdownMenuItem[][]>(() => [
         variant="ghost"
         size="md"
         square
-        @click="toggleSidebar"
+        @click="sidebar.toggle()"
       />
       <div class="w-full max-w-sm">
         <UInput
@@ -175,7 +134,7 @@ const profileItems = computed<DropdownMenuItem[][]>(() => [
                 variant="link"
                 size="xs"
                 :padded="false"
-                @click="markAllRead"
+                @click="notificationsStore.markAllRead()"
               />
             </div>
             <div class="max-h-80 overflow-y-auto">
