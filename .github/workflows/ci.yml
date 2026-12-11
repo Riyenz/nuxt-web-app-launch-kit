@@ -73,20 +73,25 @@ jobs:
       # Also the release gate, and only there. Feature PRs into develop get their
       # production build check from the Vercel preview deployment; this build also
       # gives Lighthouse something to audit, so the two run together or not at all.
+      # The server refuses to start without its auth settings. CI's are throwaway: a
+      # session secret made for this run and Cloudflare's always-pass Turnstile test keys.
+      # Written to GITHUB_ENV so the build and the Lighthouse server both see them.
+      - name: Auth settings for this run
+        if: github.base_ref == 'master'
+        run: |
+          secret="$(openssl rand -base64 32)"
+          echo "::add-mask::$secret"
+          echo "BETTER_AUTH_SECRET=$secret" >> "$GITHUB_ENV"
+          echo "NUXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA" >> "$GITHUB_ENV"
+          echo "TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA" >> "$GITHUB_ENV"
+
       - name: Build
         if: github.base_ref == 'master'
         run: pnpm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
-          NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
-          NUXT_CLERK_SECRET_KEY: ${{ secrets.NUXT_CLERK_SECRET_KEY }}
 
       # lighthouserc.cjs starts the Nitro server it just built and audits the landing page.
-      # The keys are passed again because this is a new process: the Clerk module reads them
-      # at runtime, not only during the build.
       - name: Lighthouse CI
         if: github.base_ref == 'master'
         run: pnpm exec lhci autorun
-        env:
-          NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
-          NUXT_CLERK_SECRET_KEY: ${{ secrets.NUXT_CLERK_SECRET_KEY }}

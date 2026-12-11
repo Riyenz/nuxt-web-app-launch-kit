@@ -1,14 +1,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { clerk } from '@clerk/testing/playwright'
 import { expect, type BrowserContext, type Page } from '@playwright/test'
-import { OWNER_EMAIL } from './test-data'
+import { QA_ACCOUNTS, signInQaAccount } from './qa-accounts.mjs'
 
-export const AUTH_ROLES = {
-  owner: OWNER_EMAIL
-} as const
+export type AuthRole = keyof typeof QA_ACCOUNTS
 
-export type AuthRole = keyof typeof AUTH_ROLES
+export const AUTH_ROLES = Object.keys(QA_ACCOUNTS) as AuthRole[]
 
 const authDir = path.join(process.cwd(), 'tests', 'e2e', '.auth')
 
@@ -17,20 +14,16 @@ export function authStatePath(role: AuthRole) {
 }
 
 const emailToRole = new Map<string, AuthRole>(
-  Object.entries(AUTH_ROLES).map(([role, email]) => [email, role as AuthRole])
+  AUTH_ROLES.map(role => [QA_ACCOUNTS[role].email, role])
 )
 
 interface StoredState {
   cookies?: Parameters<BrowserContext['addCookies']>[0]
-  origins?: Array<{ localStorage?: Array<{ name: string, value: string }> }>
 }
 
-export async function captureSession(page: Page, emailAddress: string, statePath: string) {
-  await page.goto('/', { waitUntil: 'commit' })
-  await clerk.loaded({ page })
-  await clerk.signIn({ page, emailAddress })
-  await page.goto('/', { waitUntil: 'commit' })
-  await clerk.loaded({ page })
+export async function captureSession(page: Page, role: AuthRole, baseURL: string) {
+  await signInQaAccount(page.context().request, baseURL, QA_ACCOUNTS[role])
+  const statePath = authStatePath(role)
   fs.mkdirSync(path.dirname(statePath), { recursive: true })
   await page.context().storageState({ path: statePath })
 }
@@ -49,28 +42,15 @@ async function applyStoredSession(page: Page, role: AuthRole) {
   if (state.cookies?.length) {
     await page.context().addCookies(state.cookies)
   }
-
-  const entries = state.origins?.flatMap(origin => origin.localStorage ?? []) ?? []
-  if (entries.length) {
-    await page.addInitScript((items) => {
-      for (const { name, value } of items) {
-        try {
-          window.localStorage.setItem(name, value)
-        } catch {}
-      }
-    }, entries)
-  }
 }
 
 export async function signInWithEmail(page: Page, emailAddress: string) {
   const role = emailToRole.get(emailAddress)
   if (!role) {
-    throw new Error(`No captured session for ${emailAddress}. Add it to AUTH_ROLES.`)
+    throw new Error(`No captured session for ${emailAddress}. Add it to QA_ACCOUNTS.`)
   }
 
   await applyStoredSession(page, role)
-  await page.goto('/', { waitUntil: 'commit' })
-  await clerk.loaded({ page })
 }
 
 async function signIn(page: Page, emailAddress: string, destination: string | RegExp) {
@@ -82,5 +62,5 @@ async function signIn(page: Page, emailAddress: string, destination: string | Re
 }
 
 export async function signInAsOwner(page: Page) {
-  await signIn(page, OWNER_EMAIL, /\/app\/dashboard/)
+  await signIn(page, QA_ACCOUNTS.owner.email, /\/app\/dashboard/)
 }

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a **Nuxt 4 web application starter kit** featuring Nuxt UI for components, Clerk for authentication, Pinia for shared client state, and Prisma ORM with Neon PostgreSQL. The project uses pnpm as the package manager.
+This is a **Nuxt 4 web application starter kit** featuring Nuxt UI for components, self-hosted Better Auth (running inside the Nuxt app, with a Cloudflare Turnstile bot check on sign-up) for authentication, Pinia for shared client state, and Prisma ORM with Neon PostgreSQL. The project uses pnpm as the package manager.
 
 ## Agent Workflow
 
@@ -19,8 +19,8 @@ Read the appropriate documentation file based on your task:
 - **[Prisma Workflow](docs/prisma-workflow.md)** - Database schema, migrations, or Prisma Client usage
 - **[Project Architecture](docs/project-architecture.md)** - Understanding project structure and file organization
 - **[Naming Conventions](docs/naming-conventions.md)** - Writing code that follows project style (boolean prefixes, brace style, commas)
-- **[Environment Setup](docs/environment-setup.md)** - Setting up environment variables, running without Neon, or sharing env values across checkouts
-- **[Testing](docs/testing.md)** - Writing or running unit and E2E tests, and how the captured Clerk session fixture works
+- **[Environment Setup](docs/environment-setup.md)** - Setting up environment variables, running without a Neon database, or sharing env values across checkouts
+- **[Testing](docs/testing.md)** - Writing or running unit and E2E tests, and how the captured session fixture works
 - **[Test Accounts](docs/test-accounts.md)** - Credentials and seed data for manual QA, screenshots and E2E
 - **[App Screenshots](docs/screenshots.md)** - Screenshotting a change in the running app with `pnpm shot`
 - **[Per-Environment Databases](docs/neon-database-branching.md)** - Local PGlite for worktrees, Neon branches for PR previews
@@ -34,7 +34,8 @@ Read the appropriate documentation file based on your task:
 pnpm bootstrap
 
 # Or, on a fresh clone with no shared env yet
-cp .env.example .env   # then edit in your Clerk keys
+cp .env.example .env
+# then set BETTER_AUTH_SECRET in .env: openssl rand -base64 32
 pnpm install
 
 # Start the local PGlite database (leave running), then in a second terminal:
@@ -48,8 +49,10 @@ make dev-local
 `prisma generate` is deliberately **not** in `postinstall`: it needs `DATABASE_URL`, which
 does not exist the first time `pnpm install` runs. Re-run it after schema changes.
 
-No Neon account? `pnpm db:local` + `pnpm dev:local` runs the whole app against a local
-Postgres — see [Environment Setup](docs/environment-setup.md#running-without-neon).
+`pnpm db:local` + `pnpm dev:local` runs the whole app against a local Postgres — see
+[Environment Setup](docs/environment-setup.md#running-without-a-neon-database). Sign-in
+runs inside the app against that database, so it needs no network. Only the Turnstile
+script on the sign-up page comes from Cloudflare.
 
 In a **Paseo worktree** all of the above already ran — `.paseo/setup.sh` provisions
 the worktree's own PGlite server and points `.env` at it, so plain `pnpm run dev` works.
@@ -61,7 +64,7 @@ the worktree's own PGlite server and points `.env` at it, so plain `pnpm run dev
 3. **Boolean Naming**: Always use `is` prefix (never `has`)
 4. **Database Access**: Use the named export, `import { prisma } from '../../app/lib/prisma'` (path from `server/api/`). It is server-only. Import it from `server/` and scripts, never from code that runs in the browser
 5. **Prisma Client**: Regenerate with `pnpm exec prisma generate` after schema changes
-6. **Tests**: Unit tests in `tests/unit/` (pure logic, no DB), E2E in `tests/e2e/`. Never sign in to Clerk from a spec — use the wrappers in `tests/e2e/helpers/auth.ts`, which replay a session captured once. See [Testing](docs/testing.md)
+6. **Tests**: Unit tests in `tests/unit/` (pure logic, no DB), E2E in `tests/e2e/`. Never sign in from a spec — use the wrappers in `tests/e2e/helpers/auth.ts`, which replay a session captured once. Only `login.spec.ts` drives the sign-in and sign-up forms, because the forms are what it tests. See [Testing](docs/testing.md)
 7. **No Comments**: Don't write comments in code. Say it with names, types and tests. Only directives a tool reads stay: `// @ts-check`, `eslint-disable`, `@ts-expect-error`. Lint rejects any other comment, and `pnpm lint --fix` deletes them
 8. **Nuxt UI Only**: Build every piece of UI from Nuxt UI components (`UButton`, `UCard`, `UBadge`, `UFieldGroup`, `UDashboard*`, `UPage*`). Don't hand-build buttons, cards or badges from `<div>`s, and don't create custom components. Change a component's look once, in `app/app.config.ts`. Lint rejects raw `<button>`, `<a>` or `<input>` elements, any `class`, `style` or `:ui` on a Nuxt UI component other than `UIcon`, and any file in `app/components/`. See [Building UI](docs/coding-scenarios/component-development.md)
 9. **Client State**: State that more than one component uses lives in a Pinia setup store in `app/stores/`. State one component owns stays a local `ref`. Read store state through `storeToRefs()` and call actions on the store. Lint rejects `useState` and hand-rolled module-level stores. See [Tech Stack](docs/tech-stack.md#client-state)
@@ -77,7 +80,7 @@ a fast model) instead of taking screenshots inline — the work is one determini
 command, so it does not need the main model's reasoning. Give it the screen, the role and
 the viewport in plain words; it returns the file paths and what each shot shows.
 
-The subagent runs `pnpm shot` — never a hand-driven dev server, Clerk sign-in and click
+The subagent runs `pnpm shot` — never a hand-driven dev server, sign-in and click
 path:
 
 ```bash
@@ -87,7 +90,7 @@ pnpm shot dashboard --responsive   # desktop + mobile of one screen
 pnpm shot landing dashboard        # two screens, one run
 ```
 
-`pnpm shot --list` prints every named screen and role. The server and each role's Clerk
+`pnpm shot --list` prints every named screen and role. The server and each role's
 session are cached between calls, so a warm capture is a few seconds and a cold one pays
 once for the server and one sign-in. Every run prints its own timings. Full reference:
 [App Screenshots](docs/screenshots.md).

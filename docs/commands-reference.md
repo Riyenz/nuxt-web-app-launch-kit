@@ -56,9 +56,9 @@ pnpm test:e2e:install    # Once per machine: download the Chromium build
 ```
 
 See [Testing](testing.md) — especially the captured-session fixture, which is why specs
-never sign in to Clerk themselves.
+never sign in themselves.
 
-## Local Database (no Neon account)
+## Local Database (no Neon database)
 
 ```bash
 pnpm db:local            # Start a local Postgres (PGlite), leave it running
@@ -67,7 +67,8 @@ pnpm dev:local           # Run the app against it
 pnpm db:local:studio     # Prisma Studio pointed at it
 ```
 
-See [Environment Setup → Running Without Neon](environment-setup.md#running-without-neon).
+See [Environment Setup → Running Without a Neon Database](environment-setup.md#running-without-a-neon-database).
+Sign-in runs inside the app against that database, so it needs no network.
 
 ## Screenshots
 
@@ -88,12 +89,14 @@ Prefer the `screenshot` subagent over calling this inline — see
 pnpm setup:env           # Decode .env.example into .env if .env is missing (delete .env to refresh)
 pnpm env:sync            # Re-encrypt .env.example from .env after adding a variable
 pnpm env:check           # Warn about variables in .env that .env.example is missing
+neon checkout development   # Point this checkout at the development Neon branch, pull its env into .env
+neon env pull               # Pull the linked Neon branch's env into .env
 ```
 
 ## Local Database (PGlite)
 
 Local development runs Postgres via Prisma 7's bundled [PGlite](https://pglite.dev)
-server — no Docker, no cloud account, no Neon.
+server — no Docker, no cloud database. Sign-in runs inside the app against it.
 
 ```bash
 make db-local           # Start the local PGlite server (keep this terminal running)

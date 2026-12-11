@@ -8,14 +8,16 @@ Before setting up, ensure you have:
 
 - **Node.js v22.13+** — Install from [nodejs.org](https://nodejs.org)
 - **pnpm v10+** — Install via `npm install -g pnpm` or [Corepack](https://pnpm.io/installation#using-corepack): `corepack enable && corepack prepare pnpm@latest --activate`
-- **A Clerk account** — Sign up free at [clerk.com](https://clerk.com)
-- **A Neon account** — Sign up free at [neon.tech](https://neon.tech). Optional for local
-  work: `pnpm dev:local` runs against a local Postgres instead (see
-  [Running Without Neon](#running-without-neon) below).
+- **A Neon account and the Neon CLI** (`neon`) — optional, for Neon database branches and
+  preview databases only. Sign up free at [neon.tech](https://neon.tech). Install the CLI
+  with `npm install -g neon@latest`, then run `neon login`. If you already use the CLI
+  for another Neon account, keep it separate: `neon login --profile <name>` and pass
+  `--profile <name>` to each command.
 
-No database account is needed for local development — Prisma's bundled PGlite
-server provides Postgres locally. A [Neon](https://neon.tech) account is only
-required for deployed environments and preview databases.
+No Neon database is needed for local development — Prisma's bundled PGlite
+server provides Postgres locally, and sign-in runs inside the app against it, so signing
+in needs no network. The only outside call is the Cloudflare Turnstile script on the
+sign-up page.
 
 ## Environment Variables
 
@@ -57,36 +59,64 @@ DATABASE_URL="postgresql://<user>:<password>@<host>/<database>?sslmode=require"
 
 > **Tip**: You can always find your connection string by going to your project dashboard → **Connection Details** in the Neon console.
 
-### 2. Clerk Authentication — `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` & `NUXT_CLERK_SECRET_KEY`
+### 2. Auth secret — `BETTER_AUTH_SECRET`
 
-This project uses **Clerk** for authentication and user management.
+This project runs **Better Auth** inside the Nuxt app. `server/utils/auth.ts` configures
+it and `server/api/auth/[...all].ts` mounts it. Users and sessions live in the app's own
+database, in the `auth_user`, `auth_session`, `auth_account`, `auth_verification` and
+`auth_rate_limit` tables (Prisma models `AuthUser`, `AuthSession`, `AuthAccount`,
+`AuthVerification` and `AuthRateLimit`). Migration `20261211132149_better_auth` creates
+them, and it is applied like every other migration. The demo `User` and `Post` models are
+separate sample data.
 
 ```bash
-NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_..."
-NUXT_CLERK_SECRET_KEY="sk_test_..."
+BETTER_AUTH_SECRET="..."
 ```
 
-**How to get your Clerk API keys:**
+It signs session cookies. Generate it yourself:
 
-1. Go to [dashboard.clerk.com](https://dashboard.clerk.com) and sign in
-2. Click **"Create application"** (or select an existing one)
-3. Give your application a name (e.g., `Nuxt Launch Kit`)
-4. Choose your preferred sign-in methods (e.g., Email, Google, GitHub)
-5. Click **"Create application"**
-6. You'll be taken to the **Quick Start** page — select **"Nuxt"** as your framework
-7. You'll see both keys displayed:
-   - **Publishable key** (starts with `pk_test_`) → copy to `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-   - **Secret key** (starts with `sk_test_`) → copy to `NUXT_CLERK_SECRET_KEY`
+```bash
+openssl rand -base64 32
+```
 
-> **Tip**: You can always find your keys later at **Dashboard → API Keys** in the left sidebar.
+It must be at least 32 characters. Use a different value in each environment.
+`.env.example` leaves it empty, so set it before the first start.
+
+### 3. Bot check — `NUXT_PUBLIC_TURNSTILE_SITE_KEY` & `TURNSTILE_SECRET_KEY`
+
+Sign-up is guarded by Cloudflare Turnstile. The widget is
+rendered by `app/composables/useTurnstile.ts`, used by `app/pages/auth/sign-up.vue`, and the server
+checks the answer with Cloudflare before it creates the account. Sign-in has no widget.
+
+```bash
+NUXT_PUBLIC_TURNSTILE_SITE_KEY="1x00000000000000000000AA"
+TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"
+```
+
+Those two are Cloudflare's test keys. They always pass, and `.env.example` already has
+them. Local development and CI use them.
+
+Production and preview need a real widget's keys. In the Cloudflare dashboard → Turnstile,
+create a widget, add the production domain and your preview hostnames to its hostname
+list, and copy its site key and secret key.
+
+### Protection on deployed apps
+
+Where `NODE_ENV=production`, which is every Vercel deployment, Better Auth rate-limits by
+visitor address: 10 sign-ins and 5 sign-ups per minute. The counts live in the database.
+Local development and the CI test server run without rate limits.
+
+Email verification and password reset are not set up. Both need an email sender, for
+example Resend, which this project does not have.
 
 ### Summary
 
 | Variable | Required | Starts with | Where to get |
 | --- | --- | --- | --- |
 | `DATABASE_URL` | Yes. Keep the local PGlite default from `.env.example` | `postgres://` or `postgresql://` | The default, or [Neon Console](https://console.neon.tech) → Project → Connection Details |
-| `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | `pk_test_` or `pk_live_` | [Clerk Dashboard](https://dashboard.clerk.com) → API Keys |
-| `NUXT_CLERK_SECRET_KEY` | Yes | `sk_test_` or `sk_live_` | [Clerk Dashboard](https://dashboard.clerk.com) → API Keys |
+| `BETTER_AUTH_SECRET` | Yes | — (32+ characters) | Generate: `openssl rand -base64 32` |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | Yes | — | `.env.example` (test key), or Cloudflare dashboard → Turnstile |
+| `TURNSTILE_SECRET_KEY` | Yes | — | `.env.example` (test key), or Cloudflare dashboard → Turnstile |
 
 ## Initial Setup Steps
 
@@ -99,7 +129,7 @@ NUXT_CLERK_SECRET_KEY="sk_test_..."
 2. **Set up environment variables** (follow the instructions above):
    ```bash
    cp .env.example .env
-   # Edit .env with your Clerk keys
+   # Then set BETTER_AUTH_SECRET in .env: openssl rand -base64 32
    ```
 
    `make init` keeps an existing `.env`. To rebuild `.env` from `.env.example`, delete
@@ -139,11 +169,16 @@ Steps 2-5 already ran during worktree setup, so start with:
 make dev     # the worktree's .env already points at its own database
 ```
 
-## Running Without Neon
+`.paseo/setup.sh` copies `.env` from the source checkout when it can, so
+`BETTER_AUTH_SECRET` comes along. If the setup prints a note that it is not set, add it
+and run `make doctor`.
 
-`pnpm dev:local` runs the whole app against a local Postgres — no Neon account, no
-Docker. It is backed by Prisma 7's bundled PGlite server (`prisma dev`), which is real
-Postgres compiled to WebAssembly, so enums, JSON, Decimal, triggers and advisory locks
+## Running Without a Neon Database
+
+`pnpm dev:local` runs the whole app against a local Postgres — no Neon database, no
+Docker. Sign-in runs inside the app against that database, so it needs no network and
+no Neon values. It is backed by Prisma 7's bundled
+PGlite server (`prisma dev`), which is real Postgres compiled to WebAssembly, so enums, JSON, Decimal, triggers and advisory locks
 all behave the way they do in production.
 
 ```bash
@@ -216,7 +251,7 @@ so `pnpm bootstrap` works either way.
 - **Never commit** `.env` or `.env.keys` to version control
 - **Always update** `.env.example` when adding new environment variables
 - **Use NUXT_PUBLIC_** prefix for variables that need to be exposed to the client
-- **Keep secret keys** (like `NUXT_CLERK_SECRET_KEY`) server-side only
+- **Keep secret keys** (like `BETTER_AUTH_SECRET` and `TURNSTILE_SECRET_KEY`) server-side only. The Turnstile site key is public by design, which is why it has the `NUXT_PUBLIC_` prefix
 
 ## Troubleshooting
 
@@ -226,8 +261,10 @@ so `pnpm bootstrap` works either way.
 - Neon: check that `DATABASE_URL` is a valid connection string and includes `sslmode=require`
 - Run `pnpm exec prisma generate` to regenerate the client
 
-### Clerk authentication errors
-- Verify both Clerk keys are set correctly
-- Check that keys match your Clerk application environment (development/production)
-- Ensure `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` starts with `pk_`
-- Ensure `NUXT_CLERK_SECRET_KEY` starts with `sk_`
+### Sign-in errors
+- Run `make doctor`. It checks that `BETTER_AUTH_SECRET`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set
+- Ensure `BETTER_AUTH_SECRET` is at least 32 characters
+- Auth tables missing: apply migrations (`pnpm db:local:setup` locally, `make prisma-deploy` against another database)
+- Sign-up fails on a deployed app: the widget needs real keys, and the app's hostname on the widget's hostname list in the Cloudflare dashboard
+- "Too many requests" on a deployed app: the limit is 10 sign-ins and 5 sign-ups per minute per address
+- A deployed host is accepted only if it is in `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_BRANCH_URL` or `VERCEL_URL`. Off Vercel, only localhost is accepted

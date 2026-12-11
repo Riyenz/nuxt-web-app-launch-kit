@@ -14,7 +14,7 @@ Every isolated environment gets its own database. A preview deployment creates i
 | **Paseo worktree** | `.paseo/setup.sh` | local PGlite, no Neon | `.paseo/local-db.mjs` |
 | **CI e2e** | A Postgres service container, no Neon | — | `.github/workflows/e2e.yml` |
 
-**Local development does not use Neon.** Worktrees and your main checkout run a local PGlite Postgres.
+**Local development does not use a Neon database.** Worktrees and your main checkout run a local PGlite Postgres. Sign-in runs inside the app against the same database, so users and sessions live there too (the `auth_*` tables). They branch with the data on Neon: a preview database starts with the accounts that exist on its parent.
 
 ## How a preview gets its database
 
@@ -94,19 +94,17 @@ Vercel **Production** keeps its own hand-set `DATABASE_URL`. Never overwrite it.
 
 | Secret | Description |
 |---|---|
-| `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk sign-in for the build and E2E jobs |
-| `NUXT_CLERK_SECRET_KEY` | Clerk sign-in for the build and E2E jobs |
 | `NEON_PROJECT_ID` | Same Neon project |
 | `NEON_API_KEY` | **Project-scoped** Neon API key for this one project, used by the cleanup workflow to delete preview branches. Not an account-wide key, because `preview-db.yml` runs the pull request's code with it |
 
 ### Local `.env`
 
-`NEON_PROJECT_ID`, `NEON_API_KEY`, `NEON_PREVIEW_API_KEY`, and `NEON_PARENT_BRANCH`. `make setup-secrets` pushes the first two to GitHub Actions, along with the two Clerk keys. The preview key belongs on Vercel, not in GitHub. The parent branch name belongs on Vercel too; if it is not `development`, also set it as the GitHub repository variable `NEON_PARENT_BRANCH` (Settings → Secrets and variables → Actions → Variables) so `preview-db.yml` never deletes it. Paseo worktrees run a local PGlite server and do not touch Neon at all.
+`NEON_PROJECT_ID`, `NEON_API_KEY`, `NEON_PREVIEW_API_KEY`, and `NEON_PARENT_BRANCH`. `make setup-secrets` pushes the first two to GitHub Actions. The preview key belongs on Vercel, not in GitHub. The parent branch name belongs on Vercel too; if it is not `development`, also set it as the GitHub repository variable `NEON_PARENT_BRANCH` (Settings → Secrets and variables → Actions → Variables) so `preview-db.yml` never deletes it. Paseo worktrees run a local PGlite server and do not touch Neon at all.
 
 ## Neon Console Setup
 
 1. Keep a branch named `development`. Every preview forks it, so whatever you have seeded there comes along in the copy.
-2. `production` must never be the fork parent. Preview builds use the Clerk **development** instance keys, and a production fork would copy customer data.
+2. `production` must never be the fork parent. A production fork would copy customer data, and with it every account and session in the `auth_*` tables.
 3. The build names its parent explicitly, so it does not matter which branch Neon marks as the project default.
 
 ## Troubleshooting

@@ -1,6 +1,6 @@
-import { clerkMiddleware } from '@clerk/nuxt/server'
+import { getAuth } from '../utils/auth'
 
-const PUBLIC_API_PATHS = new Set<string>([])
+const PUBLIC_API_PREFIXES = ['/api/auth/']
 
 function getApiPaths(requestPath: string) {
   const rawPath = requestPath.split('?')[0]!.replace(/[/\\]+/g, '/')
@@ -24,16 +24,20 @@ function getApiPaths(requestPath: string) {
   return [...paths]
 }
 
-export default clerkMiddleware((event) => {
+function isPublicApiPath(path: string) {
+  return PUBLIC_API_PREFIXES.some(prefix => path.startsWith(prefix))
+}
+
+export default defineEventHandler(async (event) => {
   const apiPaths = getApiPaths(event.path)
 
-  if (apiPaths.length === 0 || apiPaths.every(path => PUBLIC_API_PATHS.has(path))) {
+  if (apiPaths.length === 0 || apiPaths.every(isPublicApiPath)) {
     return
   }
 
-  const { userId } = event.context.auth()
+  const session = await getAuth().api.getSession({ headers: event.headers })
 
-  if (!userId) {
+  if (!session) {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
 })

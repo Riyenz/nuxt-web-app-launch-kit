@@ -2,15 +2,20 @@
 
 Accounts used for manual QA, `pnpm shot`, and the E2E suite.
 
-| Role | Email |
-|------|-------|
-| Owner / Admin | admin+clerk_test@avit.dev |
+| Role | Name | Email | Password |
+|------|------|-------|----------|
+| `owner` | QA Owner | qa-owner@example.com | launchkit-qa-owner |
 
-These live in the Clerk **development** instance the `.env` keys point at. To sign in by
-hand, enter the `+clerk_test` email and the fixed code `424242`. An address containing
-`+clerk_test` is a Clerk *test* email, so Clerk never sends it a real message. The E2E
-suite and `pnpm shot` skip the code. `@clerk/testing` signs in with a one-time sign-in
-token that it creates with the Clerk secret key.
+These live only in the local or CI database the app runs on. Nobody creates them by hand.
+The first time E2E setup or `pnpm shot` signs in as a role, it signs up the account if
+sign-in finds none, and only when the app is on localhost. The sign-up uses Cloudflare's
+dummy Turnstile answer, which only the test secret key in `.env.example` accepts, so it
+cannot create an account on an app with real keys. Email verification is not set up, so no
+mailbox is needed.
+
+`tests/e2e/helpers/qa-accounts.mjs` is the single source of truth for QA accounts. The E2E
+helpers and `scripts/shot.mjs` both read it. It refuses to run when
+`NEON_BRANCH=production`, so the public QA password can never be created on production.
 
 ## Seed data
 
@@ -32,22 +37,17 @@ Rows a spec creates itself are named by convention (`e2e:` post titles, `e2e+` e
 
 ## Adding an account
 
-1. Create the user in the Clerk dashboard with a `+clerk_test` address.
-2. Add it to `AUTH_ROLES` in `tests/e2e/helpers/auth.ts` and write a `signInAsX` wrapper.
-3. Add it to `ROLES` in `scripts/shot.mjs` so `pnpm shot --as <role>` works.
-4. Add the row to the table above.
+1. Add the account to `tests/e2e/helpers/qa-accounts.mjs`: email, password, name and role.
+   The E2E setup and `pnpm shot --as <role>` pick it up from there.
+2. Write a `signInAsX` wrapper in `tests/e2e/helpers/auth.ts`.
+3. Add the row to the table above.
 
-## Clerk keys outside Nuxt
+The first sign-in creates the account in whichever local or CI database the app runs on.
+Do not create it anywhere else.
 
-This project stores Clerk keys under the Nuxt names, while Clerk's own Playwright helpers
-expect `CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY`. The E2E global setup and `pnpm shot`
-alias them for you. Driving a browser by hand needs it done manually:
+## Signing in by hand
 
-```bash
-set -a
-source .env
-set +a
-
-export CLERK_PUBLISHABLE_KEY="${NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY}"
-export CLERK_SECRET_KEY="${NUXT_CLERK_SECRET_KEY}"
-```
+Open `/auth/sign-in` on the dev server and use an account from the table. On a fresh
+local database the account may not exist yet. Run `pnpm shot dashboard` once to create
+it, or sign up at `/auth/sign-up` with the same name, email and password. The sign-up page
+needs the Turnstile test keys from `.env.example`.

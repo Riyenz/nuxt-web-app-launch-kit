@@ -11,15 +11,21 @@
 │   ├── app.config.ts             # App-level configuration
 │   ├── pages/                    # File-based routing pages
 │   ├── layouts/                  # Layout components
-│   ├── middleware/               # auth.global.ts sends signed-out visitors on /app/** to /
-│   ├── stores/                   # Pinia stores for state shared across components (auto-imported)
+│   ├── composables/              # useTurnstile.ts: the Cloudflare bot check on sign-up
+│   ├── middleware/               # auth.global.ts sends signed-out visitors on /app/** to /auth/sign-in
+│   ├── pages/auth/               # sign-in.vue and sign-up.vue
+│   ├── plugins/                  # auth.client.ts loads the session at startup and when the tab is shown
+│   ├── stores/                   # Pinia stores for state shared across components (auto-imported), incl. auth.ts
 │   ├── assets/css/               # Global CSS styles
 │   ├── lib/                      # Shared utilities
+│   │   ├── auth-client.ts        # Better Auth browser client (better-auth/client)
 │   │   └── prisma.ts             # Prisma Client singleton instance
 ├── generated/prisma/             # Prisma Client output (generated, do not edit)
 ├── server/                       # Server-side code
-│   ├── middleware/               # clerk.ts answers 401 to signed-out calls on /api/**
+│   ├── middleware/               # auth.ts answers 401 to signed-out calls on /api/**
+│   ├── utils/auth.ts             # Better Auth config, getAuth()
 │   └── api/                      # API endpoints (file-based routing)
+│       ├── auth/[...all].ts      # Mounts Better Auth
 │       └── *.get.ts              # GET endpoints (e.g., users.get.ts)
 ├── prisma/                       # Database schema and migrations
 │   ├── schema.prisma             # Database schema definition
@@ -36,7 +42,7 @@
 
 ### Nuxt Config (`nuxt.config.ts`)
 
-- **Modules**: `@nuxt/eslint`, `@nuxt/ui`, `@clerk/nuxt`, `@pinia/nuxt`
+- **Modules**: `@nuxt/eslint`, `@nuxt/ui`, `@pinia/nuxt`
 - **DevTools**: Enabled
 - **Route rules**: Homepage (`/`) is not prerendered (`prerender: false`). `/app/**` renders in the browser only (`ssr: false`)
 - **ESLint stylistic rules**: No trailing commas (`commaDangle: 'never'`), 1TBS brace style
@@ -53,7 +59,8 @@
 - **Provider**: PostgreSQL. `app/lib/db-adapter.ts` picks the Neon adapter for `neon.tech` URLs and node-postgres for anything else
 - **Client output**: `../generated/prisma`
 - **Database URL**: From `DATABASE_URL` environment variable
-- **Example models**: `User`, `Post` with relations
+- **Example models**: `User`, `Post` with relations (demo data)
+- **Auth models**: `AuthUser`, `AuthSession`, `AuthAccount`, `AuthVerification`, `AuthRateLimit` (tables `auth_user`, …), created by migration `20261211132149_better_auth`
 
 ## Import Aliases
 

@@ -17,7 +17,7 @@ pnpm shot <screen|path> [options]
 `pnpm shot --list` prints every named screen and every role. Anything starting with `/`
 is a path, so an unnamed screen still works: `pnpm shot /app/dashboard`.
 
-Never start a dev server, sign in to Clerk, or drive a browser yourself. `pnpm shot`
+Never start a dev server, sign in, or drive a browser yourself. `pnpm shot`
 owns all three and caches them: the server keeps running between calls and each role's
 session lives for 6 hours. Run it from the repository root.
 

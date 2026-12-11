@@ -4,8 +4,8 @@ set -euo pipefail
 echo "=== Paseo Worktree Setup ==="
 
 # Paseo starts each worktree without ignored files, so .env has to be recreated.
-# Prefer the source checkout's .env — it holds the real Clerk keys — and fall
-# back to the committed .env.example placeholders.
+# Prefer the source checkout's .env — it holds the real auth secret — and fall back to
+# the committed .env.example placeholders.
 if [ ! -f .env ]; then
   source_checkout="${PASEO_SOURCE_CHECKOUT_PATH:-}"
   if [ -z "$source_checkout" ]; then
@@ -34,10 +34,10 @@ node ./.paseo/local-db.mjs setup
 
 echo "=== Setup complete ==="
 
-# The database is usable either way, but the dev server refuses to boot without
-# Clerk keys — say so here rather than at first `make dev`.
-if ! grep -q '^NUXT_CLERK_SECRET_KEY=sk_' .env 2>/dev/null; then
+# The database is usable either way, but the dev server refuses to boot without an auth
+# secret — say so here rather than at first `make dev`.
+if ! grep -q '^BETTER_AUTH_SECRET=.' .env 2>/dev/null; then
   echo
-  echo "NOTE: NUXT_CLERK_SECRET_KEY / NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY are not set in .env."
-  echo "  Add them from dashboard.clerk.com -> API Keys, then run 'make doctor'."
+  echo "NOTE: BETTER_AUTH_SECRET is not set in .env."
+  echo "  Set it to the output of 'openssl rand -base64 32', then run 'make doctor'."
 fi

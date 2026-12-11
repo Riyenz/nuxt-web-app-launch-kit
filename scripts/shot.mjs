@@ -5,8 +5,8 @@ import { existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeF
 import { createServer } from 'node:net'
 import path from 'node:path'
 import process from 'node:process'
-import { clerk, clerkSetup } from '@clerk/testing/playwright'
 import { chromium } from '@playwright/test'
+import { QA_ACCOUNTS, signInQaAccount } from '../tests/e2e/helpers/qa-accounts.mjs'
 
 const ROOT = process.cwd()
 const SHOT_DIR = path.join(ROOT, '.shots')
@@ -26,9 +26,7 @@ const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const LOCALE = 'en-US'
 const TIMEZONE = 'UTC'
 
-const ROLES = {
-  owner: 'admin+clerk_test@avit.dev'
-}
+const ROLES = QA_ACCOUNTS
 
 const SCREENS = {
   landing: { path: '/', role: 'anon' },
@@ -54,7 +52,7 @@ Options
   --out <dir>        output directory (default: .shots)
   --port <n>         dev server port
   --base-url <url>   use a server that is already running elsewhere
-  --fresh            re-mint the Clerk session instead of reusing the cached one
+  --fresh            re-mint the session instead of reusing the cached one
   --list             print every named screen
   --status           print the managed dev server's state
   --stop             stop the managed dev server`
@@ -338,19 +336,6 @@ function stopServer() {
   console.log(`Stopped the dev server on port ${lock.port}.`)
 }
 
-let isClerkReady = false
-
-async function setupClerk() {
-  if (isClerkReady) return
-  process.env.CLERK_PUBLISHABLE_KEY = process.env.CLERK_PUBLISHABLE_KEY || process.env.NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-  process.env.CLERK_SECRET_KEY = process.env.CLERK_SECRET_KEY || process.env.NUXT_CLERK_SECRET_KEY
-  if (!process.env.CLERK_SECRET_KEY) {
-    fail('No Clerk key in the environment. Run pnpm setup:env to decode .env first.')
-  }
-  await clerkSetup()
-  isClerkReady = true
-}
-
 function sessionPath(role) {
   return path.join(AUTH_DIR, `${role}.json`)
 }
@@ -364,15 +349,14 @@ async function ensureSession(browser, role, baseURL, isForced) {
   const file = sessionPath(role)
   if (!isForced && isSessionFresh(role)) return file
 
-  await setupClerk()
-  console.log(`Signing in as ${role} (${ROLES[role]}) — cached for the next 6 hours.`)
+  console.log(`Signing in as ${role} (${ROLES[role].email}) — cached for the next 6 hours.`)
   const context = await browser.newContext({ baseURL })
-  const page = await context.newPage()
-  await page.goto('/', { waitUntil: 'commit' })
-  await clerk.loaded({ page })
-  await clerk.signIn({ page, emailAddress: ROLES[role] })
-  await page.goto('/', { waitUntil: 'commit' })
-  await clerk.loaded({ page })
+  try {
+    await signInQaAccount(context.request, baseURL, ROLES[role])
+  } catch (error) {
+    await context.close()
+    fail(error.message)
+  }
   mkdirSync(AUTH_DIR, { recursive: true })
   await context.storageState({ path: file })
   await context.close()
@@ -423,8 +407,8 @@ async function settle(page, timeout = 15_000) {
 
 async function isSessionActive(page) {
   try {
-    await page.waitForFunction(() => Boolean(window.Clerk?.loaded), null, { timeout: 8_000 })
-    return await page.evaluate(() => Boolean(window.Clerk?.user))
+    const response = await page.request.get('/api/auth/get-session')
+    return Boolean((await response.json())?.user)
   } catch {
     return true
   }

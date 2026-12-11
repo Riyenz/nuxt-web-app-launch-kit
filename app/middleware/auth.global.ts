@@ -1,26 +1,10 @@
-import { useAuth } from '@clerk/vue'
-
 export default defineNuxtRouteMiddleware(async (to) => {
-  if (!to.path.startsWith('/app')) {
-    return
+  if (import.meta.server || !to.path.startsWith('/app')) return
+
+  const authStore = useAuthStore()
+  if (!authStore.isLoaded) await authStore.refresh().catch(() => {})
+
+  if (!authStore.isSignedIn) {
+    return navigateTo({ path: '/auth/sign-in', query: { redirect: to.fullPath } })
   }
-
-  if (import.meta.server) {
-    const { isSignedIn } = useAuth()
-    return isSignedIn.value ? undefined : navigateTo('/')
-  }
-
-  const clerk = await waitForClerkHandle()
-
-  if (clerk) {
-    await waitForClerkLoad(clerk)
-
-    if (isClerkSignedIn(clerk)) {
-      return
-    }
-  }
-
-  clerk?.openSignIn?.()
-
-  return navigateTo('/')
 })

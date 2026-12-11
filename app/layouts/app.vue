@@ -56,7 +56,7 @@
           :content="{ side: 'top', align: 'start' }"
         >
           <UButton
-            :avatar="{ src: user?.imageUrl, alt: displayName }"
+            :avatar="{ src: user?.image ?? undefined, alt: displayName }"
             :label="collapsed ? undefined : displayName"
             :trailing-icon="collapsed ? undefined : 'hugeicons:unfold-more'"
             :square="collapsed"
@@ -104,10 +104,11 @@
 
 <script lang="ts" setup>
 import type { DropdownMenuItem, NavigationMenuItem } from '@nuxt/ui'
-import { useClerk } from '@clerk/vue'
 
-const { user } = useUser()
-const clerk = useClerk()
+const route = useRoute()
+const toast = useToast()
+const authStore = useAuthStore()
+const { user, isSignedIn } = storeToRefs(authStore)
 const colorMode = useColorMode()
 const { isCollapsed } = storeToRefs(useSidebarStore())
 const notificationsStore = useNotificationsStore()
@@ -115,7 +116,13 @@ const { items: notifications, unreadCount } = storeToRefs(notificationsStore)
 const isNotificationsOpen = ref(false)
 
 const isDark = computed(() => colorMode.value === 'dark')
-const displayName = computed(() => user.value?.fullName ?? user.value?.primaryEmailAddress?.emailAddress ?? 'Account')
+const displayName = computed(() => user.value?.name || user.value?.email || 'Account')
+
+watch(isSignedIn, (isNowSignedIn) => {
+  if (!isNowSignedIn) {
+    void navigateTo({ path: '/auth/sign-in', query: { redirect: route.fullPath } })
+  }
+})
 
 function toggleTheme() {
   colorMode.preference = isDark.value ? 'light' : 'dark'
@@ -125,8 +132,12 @@ function openNotifications() {
   isNotificationsOpen.value = true
 }
 
-function signOut() {
-  clerk.value?.signOut()
+async function signOut() {
+  const error = await authStore.signOut()
+
+  if (error) {
+    toast.add({ title: 'Could not sign out', description: error, color: 'error' })
+  }
 }
 
 const mainItems: NavigationMenuItem[] = [

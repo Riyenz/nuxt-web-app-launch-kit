@@ -25,10 +25,6 @@ function warn(label, hint) {
   printStatus(YELLOW, '~', label, hint)
 }
 
-function clerkEnv(key) {
-  return key.includes('_live_') ? 'production' : 'development'
-}
-
 function loadEnv(filePath) {
   const env = {}
   if (!existsSync(filePath)) return env
@@ -80,18 +76,25 @@ async function main() {
       label: () => 'DATABASE_URL'
     },
     {
-      key: 'NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
-      hint: 'Get from dashboard.clerk.com → API Keys',
-      validate: v => v.startsWith('pk_'),
-      validationHint: 'Must start with pk_',
-      label: v => `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY (${clerkEnv(v)})`
+      key: 'BETTER_AUTH_SECRET',
+      hint: 'Generate one with `openssl rand -base64 32`',
+      validate: v => v.length >= 32,
+      validationHint: 'Must be at least 32 characters',
+      label: () => 'BETTER_AUTH_SECRET'
     },
     {
-      key: 'NUXT_CLERK_SECRET_KEY',
-      hint: 'Get from dashboard.clerk.com → API Keys',
-      validate: v => v.startsWith('sk_'),
-      validationHint: 'Must start with sk_',
-      label: v => `NUXT_CLERK_SECRET_KEY (${clerkEnv(v)})`
+      key: 'NUXT_PUBLIC_TURNSTILE_SITE_KEY',
+      hint: 'Copy the Turnstile test key from .env.example, or a real one from the Cloudflare dashboard',
+      validate: v => v.length > 0,
+      validationHint: 'Must not be empty',
+      label: () => 'NUXT_PUBLIC_TURNSTILE_SITE_KEY'
+    },
+    {
+      key: 'TURNSTILE_SECRET_KEY',
+      hint: 'Copy the Turnstile test key from .env.example, or a real one from the Cloudflare dashboard',
+      validate: v => v.length > 0,
+      validationHint: 'Must not be empty',
+      label: () => 'TURNSTILE_SECRET_KEY'
     }
   ]
 

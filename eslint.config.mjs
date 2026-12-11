@@ -65,6 +65,9 @@ function restrictBoundAttribute(argument) {
 
 export default withNuxt([
   {
+    ignores: ['.design-lab/**', '.claude/skills/design-lab/**']
+  },
+  {
     plugins: {
       'better-tailwindcss': tailwindcss
     },

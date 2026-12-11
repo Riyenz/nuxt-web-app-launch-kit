@@ -32,18 +32,20 @@
       <template #right>
         <UColorModeButton />
 
-        <Show when="signed-out">
+        <template v-if="isLoaded">
           <UButton
-            icon="hugeicons:login-02"
-            aria-label="Login"
-            variant="solid"
-            label="Login"
-            @click="clerk?.openSignIn()"
+            v-if="isSignedIn"
+            to="/app/dashboard"
+            icon="hugeicons:dashboard-browsing"
+            label="Dashboard"
           />
-        </Show>
-        <Show when="signed-in">
-          <UserButton />
-        </Show>
+          <UButton
+            v-else
+            to="/auth/sign-in"
+            icon="hugeicons:login-02"
+            label="Login"
+          />
+        </template>
       </template>
     </UHeader>
 
@@ -81,9 +83,7 @@
 </template>
 
 <script lang="ts" setup>
-import { useClerk } from '@clerk/vue'
-
-const clerk = useClerk()
+const { isLoaded, isSignedIn } = storeToRefs(useAuthStore())
 const route = useRoute()
 const isLanding = computed(() => route.path === '/')
 

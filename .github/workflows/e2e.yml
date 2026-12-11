@@ -18,12 +18,11 @@ on:
     branches:
       - master
 
-# Serialize runs per pull request. Don't cancel an in-flight run: the suite signs in
-# against the shared Clerk development instance and cleans up the rows it creates in
-# Playwright's afterEach hooks. A canceled runner never reaches them.
+# One run per pull request; a new push cancels the old run. Nothing outlives a run: the
+# app, its auth and its database all live on the runner.
 concurrency:
   group: e2e-${{ github.event.pull_request.number }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -49,9 +48,18 @@ jobs:
       # A real Postgres can use a real pool; app/lib/db-adapter.ts defaults to a
       # single connection because it cannot tell this URL from a local PGlite one.
       DB_POOL_MAX: '10'
-      NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
-      NUXT_CLERK_SECRET_KEY: ${{ secrets.NUXT_CLERK_SECRET_KEY }}
+      # Cloudflare's always-pass Turnstile test keys. The QA account helper signs up with
+      # Cloudflare's dummy answer, which only the test secret accepts.
+      NUXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
     steps:
+      # Signs this run's session cookies. Throwaway, like the database it guards.
+      - name: Session secret for this run
+        run: |
+          secret="$(openssl rand -base64 32)"
+          echo "::add-mask::$secret"
+          echo "BETTER_AUTH_SECRET=$secret" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
         with:

@@ -5,7 +5,7 @@ Two suites, split by what they need to run:
 | Suite | Command | Needs | Runs in CI |
 |---|---|---|---|
 | Unit (Vitest) | `pnpm test:unit` | Nothing | On the develop → master PR |
-| E2E (Playwright) | `pnpm test:e2e` | A database, Clerk keys, a seeded DB | On the develop → master PR, selected specs only |
+| E2E (Playwright) | `pnpm test:e2e` | A database, `BETTER_AUTH_SECRET` and the Turnstile keys, a seeded DB | On the develop → master PR, selected specs only |
 
 Both are wrapped by `scripts/quiet.mjs`, so a passing run prints one line and a failing
 one replays everything. Add `:verbose` to any command to see the full output regardless.
@@ -45,17 +45,18 @@ their posts after `pnpm seed`.
 
 This is the part worth understanding before adding a spec.
 
-Signing in to Clerk on every test hammers the rate-limited development instance and
-makes sign-in itself the flakiest thing in the suite. Instead, a dedicated `setup`
-project (`tests/e2e/auth.setup.ts`) signs in **once per role**, saves the browser
-storage state to `tests/e2e/.auth/<role>.json`, and every other project replays it:
+Signing in on every test adds a sign-in request and a database write to each test, so a
+slow or failed sign-in fails a test that has nothing to do with sign-in. Instead, a dedicated `setup` project (`tests/e2e/auth.setup.ts`) signs in
+**once per role** through `/api/auth/sign-in/email`, saves the Playwright storage state
+to `tests/e2e/.auth/<role>.json`, and every other project replays it:
 
 ```
 setup ──▶ tests/e2e/.auth/owner.json ──▶ read-only project
                                      └─▶ login project
 ```
 
-In a spec you never call Clerk. You call a wrapper from `tests/e2e/helpers/auth.ts`:
+In a spec you never sign in directly. You call a wrapper from `tests/e2e/helpers/auth.ts`,
+such as `signInAsOwner` or `signInWithEmail`:
 
 ```ts
 import { signInAsOwner } from './helpers/auth'
@@ -66,14 +67,23 @@ test('the dashboard renders', async ({ page }) => {
 })
 ```
 
-`signInAsOwner` restores the cookies, opens `/`, and waits for clerk-js to boot. That
-last wait matters: the captured `__session` JWT expires about 60 seconds after capture,
-and letting clerk-js re-issue it from the long-lived client cookie is what stops an
-immediate `page.request` call from going out with an expired token and getting a 401.
+`signInAsOwner` loads the captured storage state, session cookie included, into the
+test's browser context. The cookie is first-party. Better Auth runs inside the app
+(`server/api/auth/[...all].ts`), so the browser talks only to the app's own origin.
 
-**Adding a role.** Add its Clerk test email to `AUTH_ROLES` in `helpers/auth.ts`, then
-write a `signInAsX` wrapper beside `signInAsOwner`. `auth.setup.ts` iterates `AUTH_ROLES`,
-so the new role gets a captured session with no other change.
+The QA accounts live in `tests/e2e/helpers/qa-accounts.mjs`. When an account does not
+exist yet, as in a fresh local or CI database, the setup signs it up using Cloudflare's
+dummy Turnstile answer, which only the test secret key accepts, and only when the app is on
+localhost. See [Test Accounts](test-accounts.md).
+
+**Adding a role.** Add the account to `helpers/qa-accounts.mjs`, then write a `signInAsX`
+wrapper beside `signInAsOwner`. `auth.setup.ts` signs in every QA role, so the new role
+gets a captured session with no other change.
+
+**Sign-in and sign-up forms.** `tests/e2e/login.spec.ts` is the one spec that drives them.
+Its sign-up tests cover two cases: a visitor who passes the bot check lands on the
+dashboard, and the server refuses a sign-up that sends no captcha answer. Rate limits are
+off in the test server, because they apply only where `NODE_ENV=production`.
 
 **Running a single spec.** Go through the config so the `setup` dependency still runs:
 

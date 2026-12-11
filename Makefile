@@ -11,8 +11,8 @@ init: ## Complete project setup (install deps, setup env, init local database)
 	@if [ ! -f .env ]; then \
 		echo "📝 Creating .env file from .env.example..."; \
 		cp .env.example .env; \
-		echo "⚠️  Please edit .env with your Clerk credentials before continuing!"; \
-		echo "   Get your keys from: https://dashboard.clerk.com"; \
+		echo "⚠️  Add an auth secret to .env before continuing!"; \
+		echo "   Set BETTER_AUTH_SECRET to the output of: openssl rand -base64 32"; \
 		exit 1; \
 	fi
 	@echo "📦 Installing dependencies and generating the Prisma client..."

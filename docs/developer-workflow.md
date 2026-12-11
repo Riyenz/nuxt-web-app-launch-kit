@@ -9,7 +9,7 @@ Before starting, ensure you have:
 1. **pnpm v10 or higher** - Install from [pnpm.io](https://pnpm.io)
 2. **Node.js v22.13 or higher** - Install from [nodejs.org](https://nodejs.org)
 3. **PostgreSQL Database** - Local installation or cloud database (Neon, Supabase, Railway, etc.)
-4. **Clerk Account** - Sign up at [clerk.com](https://clerk.com) (free tier available)
+4. **Neon Account** (optional) - Only for Neon database branches and preview databases, with the Neon CLI (`neon`)
 5. **Git** - For cloning the repository
 
 ## Installation Guide
@@ -50,18 +50,18 @@ Create a `.env` file in the project root and add:
 # Database Connection (PostgreSQL)
 DATABASE_URL="postgresql://user:password@localhost:5432/dbname?schema=public"
 
-# Clerk Authentication
-NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_..."
-NUXT_CLERK_SECRET_KEY="sk_test_..."
+# Better Auth (runs inside the app)
+BETTER_AUTH_SECRET="..."
+
+# Cloudflare Turnstile, the bot check on sign-up (these are Cloudflare's always-pass test keys)
+NUXT_PUBLIC_TURNSTILE_SITE_KEY="1x00000000000000000000AA"
+TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"
 ```
 
-**Getting Clerk Keys:**
+**Getting the auth values:**
 
-1. Go to [dashboard.clerk.com](https://dashboard.clerk.com)
-2. Select your application (or create one)
-3. Go to "API Keys" section
-4. Copy Publishable Key → `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-5. Copy Secret Key → `NUXT_CLERK_SECRET_KEY`
+1. Generate the secret with `openssl rand -base64 32` and paste it as `BETTER_AUTH_SECRET`. It must be at least 32 characters
+2. Keep the Turnstile test keys for local work. Production and preview need a real widget's keys from the Cloudflare dashboard → Turnstile
 
 **Database Connection String:**
 
@@ -118,7 +118,7 @@ make init
 
 This will:
 
-1. Create `.env` from `.env.example` if `.env` is missing, then stop so you can add your Clerk keys
+1. Create `.env` from `.env.example` if `.env` is missing, then stop so you can set `BETTER_AUTH_SECRET`
 2. On the next run, install dependencies and generate Prisma Client (`pnpm bootstrap`)
 
 `make init` keeps an existing `.env`. To rebuild `.env` from `.env.example`, delete `.env` first.

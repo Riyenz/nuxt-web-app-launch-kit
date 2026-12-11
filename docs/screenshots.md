@@ -8,7 +8,7 @@ pnpm shot dashboard
 ```
 
 It exists because the slow part of "show me the change" was never the screenshot. It
-was booting a server, signing in to Clerk, and clicking from the landing page to the
+was booting a server, signing in, and clicking from the landing page to the
 screen. All three are cached or named here, so a warm capture takes a few seconds.
 
 ## Let the subagent do it
@@ -71,7 +71,7 @@ pnpm shot dashboard --do "text:Last 30 days" --name range-menu
 
 Swaps text in every text node and pre-filled field after the actions and just before the
 shot, so text a click revealed is covered too. For a hand-out or mockup where the seeded
-name and its `+clerk_test` address would be wrong:
+name and address would be wrong:
 
 ```bash
 pnpm shot dashboard --relabel 'Alice Johnson=>Maria Santos' --relabel 'alice@example.com=>maria@tindahan.ph'
@@ -81,7 +81,7 @@ pnpm shot dashboard --relabel 'Alice Johnson=>Maria Santos' --relabel 'alice@exa
 
 Every run prints its own timings, so read those rather than trusting a number here.
 Roughly: a cold run pays for the dev server (~10-30s, more on a first-ever boot with an
-empty `.nuxt` cache) plus one Clerk sign-in (~10s). Both then serve every later shot for
+empty `.nuxt` cache) plus one sign-in per role. Both then serve every later shot for
 the rest of the session. A warm capture is one page load, so extra screens in the same
 run cost a few seconds each.
 
@@ -90,9 +90,9 @@ run cost a few seconds each.
 - **Dev server.** Reuses this working copy's server if it is up, otherwise starts one on
   a free port from 4180 and leaves it running for the next shot. The lock file records
   the directory, because another checkout's server answers on its port exactly like ours.
-- **Sessions.** Each role signs in to Clerk once; the session is stored in
-  `.shots/auth/<role>.json` and replayed for 6 hours. A dead session is re-minted
-  automatically.
+- **Sessions.** Each role signs in once through `/api/auth/sign-in/email`, the same call
+  the E2E setup makes. Its cookies are stored in `.shots/auth/<role>.json` and replayed
+  for 6 hours. `--fresh` re-mints the session.
 - **A clean frame.** The Nuxt devtools badge is hidden, the color mode is fixed before
   first paint so a dark shot has no light flash, skeletons are waited out, and the locale
   and timezone are pinned (`LOCALE` / `TIMEZONE` at the top of `scripts/shot.mjs`).
@@ -104,5 +104,5 @@ marketing) gets copied out and edited.
 
 Screens live in the `SCREENS` map at the top of `scripts/shot.mjs`. Add one whenever a
 screenshot needs clicks to reach it — that click sequence is the part worth saving.
-Roles live in the `ROLES` map just above it and must be Clerk test accounts (an address
-containing `+clerk_test`); see [Test Accounts](test-accounts.md).
+Roles come from `tests/e2e/helpers/qa-accounts.mjs`, shared with the E2E suite. The first
+sign-in creates the account in the local database the app runs on. See [Test Accounts](test-accounts.md).

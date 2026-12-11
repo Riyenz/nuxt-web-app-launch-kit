@@ -6,12 +6,12 @@ A modern, production-ready starter kit for building web applications with Nuxt 4
 
 - **Nuxt 4** — Latest Nuxt framework with full TypeScript support
 - **Nuxt UI** — Beautiful, accessible UI components built on Tailwind CSS
-- **Clerk** — Complete authentication with user management
+- **Better Auth** — Self-hosted inside the Nuxt app, with email and password sign-in and a Cloudflare Turnstile bot check on sign-up
 - **Prisma ORM** — Type-safe database access, local PGlite Postgres, Neon in production
 - **pnpm** — Fast, efficient package manager
 - **ESLint & TypeScript** — Code quality and type safety enforced, tests included
-- **Vitest & Playwright** — Unit tests, plus an E2E suite that signs in to Clerk once and replays the session
-- **Local Postgres** — `pnpm dev:local` runs the whole app with no Neon account and no Docker
+- **Vitest & Playwright** — Unit tests, plus an E2E suite that signs in once per role and replays the session
+- **Local Postgres** — `pnpm dev:local` keeps app data on your machine, with no Neon database and no Docker
 - **`pnpm shot`** — One command screenshots any screen of the running app in seconds
 - **GitHub Actions** — CI with lint, typecheck, and diff-selected E2E
 - **Vercel** — Preview deployments; each preview build creates its own Neon database
@@ -24,34 +24,29 @@ A modern, production-ready starter kit for building web applications with Nuxt 4
 
 - [Node.js](https://nodejs.org) v22.13+
 - [pnpm](https://pnpm.io) v10+
-- [Clerk](https://clerk.com) account (free tier)
+- Optional: a [Neon](https://neon.tech) account and the Neon CLI (`neon`), for Neon database branches and preview databases
 
-No database account is needed to run locally — the database runs on your machine.
-A [Neon](https://neon.tech) account is only required for deployed environments and
-preview databases.
+Local work needs no Neon account and no network. The database runs on your machine, and
+sign-in runs inside the app against that database. The only outside call is the
+Cloudflare Turnstile script, which loads on the sign-up page.
 
-### Step 1 — Create a Clerk application
-
-1. Go to [dashboard.clerk.com](https://dashboard.clerk.com) and create an application
-2. From **API Keys**, copy your **Publishable key** (`pk_test_...`) and **Secret key** (`sk_test_...`)
-
-### Step 2 — Configure environment
+### Step 1 — Configure environment
 
 ```bash
 cp .env.example .env
 ```
 
-Open `.env` and fill in the two required values:
+Open `.env` and set one value:
 
 ```bash
-NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_..."   # from Clerk → API Keys
-NUXT_CLERK_SECRET_KEY="sk_test_..."               # from Clerk → API Keys
+BETTER_AUTH_SECRET="..."   # 32+ characters: openssl rand -base64 32
 ```
 
-Keep the default `DATABASE_URL`. It points at the local database from Step 4, and the
-app does not start without it.
+`.env.example` already holds Cloudflare's Turnstile test keys, which always pass, and a
+`DATABASE_URL` for the local database. Keep that `DATABASE_URL`. It points at the local
+database from Step 3, and the app does not start without it.
 
-### Step 3 — Install
+### Step 2 — Install
 
 ```bash
 make init   # installs deps and generates the Prisma client
@@ -60,7 +55,7 @@ make init   # installs deps and generates the Prisma client
 `make init` keeps an existing `.env`. To rebuild `.env` from `.env.example`, delete `.env`
 first.
 
-### Step 4 — Start the local database
+### Step 3 — Start the local database
 
 Prisma 7 bundles [PGlite](https://pglite.dev), a real Postgres compiled to WASM, so
 there's no Docker and no cloud account. Leave this running in its own terminal:
@@ -75,7 +70,7 @@ Then, in a second terminal, initialize it once:
 make db-local-setup   # migrations, Prisma client, seed data
 ```
 
-### Step 5 — Run
+### Step 4 — Run
 
 ```bash
 make dev-local   # dev server at http://localhost:3000, pointed at the local DB
@@ -99,22 +94,20 @@ named `pw-<worktree>`, migrated and seeded, with `.env` pointed at it — so pla
 
 ## CI/CD Setup (GitHub Actions + Vercel)
 
-The project ships with GitHub Actions workflows that run quality checks. The Vercel build creates an isolated Neon database for each preview branch, migrates it, and then builds. Closing the pull request deletes that database. This is optional for local development but required for the full workflow.
+The project ships with GitHub Actions workflows that run quality checks. The Vercel build creates an isolated Neon database for each preview branch, migrates it, and then builds. The auth tables are part of those migrations. Closing the pull request deletes that database. This is optional for local development but required for the full workflow.
 
 ### Required GitHub Actions secrets
 
-Set these at `GitHub → Settings → Secrets and variables → Actions`. The build and E2E jobs sign in to Clerk, and `preview-db.yml` deletes a preview database when a pull request closes or its branch is deleted:
+Set these at `GitHub → Settings → Secrets and variables → Actions`. The Neon project values delete a preview database when a pull request closes or its branch is deleted. CI needs no auth secrets: each run makes a throwaway `BETTER_AUTH_SECRET` and uses Cloudflare's Turnstile test keys.
 
 | Secret | Where to get it |
 |---|---|
-| `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk Dashboard → API Keys |
-| `NUXT_CLERK_SECRET_KEY` | Clerk Dashboard → API Keys |
 | `NEON_PROJECT_ID` | Neon Console → Project → Settings → General |
 | `NEON_API_KEY` | Neon Console → your organization's Settings → API keys → Create new → **Project-scoped**, for this one project. Do not use an account-wide key, because `preview-db.yml` runs the pull request's code with it |
 
 ### Sync secrets automatically
 
-If the four values are in your local `.env`, you can push them to GitHub in one command:
+If both values are in your local `.env`, you can push them to GitHub in one command:
 
 ```bash
 make setup-secrets   # requires gh CLI: https://cli.github.com
@@ -130,12 +123,23 @@ Set these at `Vercel → Project → Settings → Environment Variables`:
 | `NEON_PROJECT_ID` | Preview | The project the build creates its branch in |
 | `NEON_PREVIEW_API_KEY` | Preview | Project-scoped Neon API key. Not the account-wide key |
 | `NEON_PARENT_BRANCH` | Preview | Optional. Defaults to `development` |
-| `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Production, Preview | Required at runtime by Clerk |
-| `NUXT_CLERK_SECRET_KEY` | Production, Preview | Required at runtime by Clerk |
+| `BETTER_AUTH_SECRET` | Production, Preview | Signs session cookies. 32+ characters. Use a different value in each environment |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | Production, Preview | Site key of a real Turnstile widget |
+| `TURNSTILE_SECRET_KEY` | Production, Preview | Secret key of the same widget |
 
 ### Neon parent branch
 
-A preview build forks a database branch from a shared `development` branch. Create that branch in the Neon console before the first preview deploys — local development no longer touches Neon, so nothing creates it automatically. See [Per-Environment Databases](docs/neon-database-branching.md).
+A preview build forks a database branch from a shared `development` branch. Create that branch in the Neon console before the first preview deploys — local development keeps its data in PGlite, so nothing creates it automatically. See [Per-Environment Databases](docs/neon-database-branching.md).
+
+### Auth for deployed environments
+
+Create a Turnstile widget in the Cloudflare dashboard → Turnstile. Put the production domain and your preview hostnames on the widget's hostname list. Cloudflare's test keys in `.env.example` are for local development and CI only.
+
+There is no domain list to maintain. On Vercel, `server/utils/auth.ts` accepts the hosts in `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_BRANCH_URL` and `VERCEL_URL`. Off Vercel it accepts localhost.
+
+Sign-up is guarded by the bot check. Where `NODE_ENV=production` (every Vercel deployment), sign-in is limited to 10 tries a minute and sign-up to 5 a minute per visitor address, counted in the database.
+
+Email verification and password reset are not set up. Both need an email sender, for example Resend, which this project does not have.
 
 ---
 
@@ -173,11 +177,11 @@ pnpm test:e2e:install    # Once per machine: download the Chromium build
 pnpm test:e2e:ui         # Playwright's interactive runner
 ```
 
-Specs never sign in to Clerk themselves. A `setup` project mints one session per role into
-`tests/e2e/.auth/`, and every spec replays it — which is what keeps the suite off Clerk's
-rate limit. See [Testing](docs/testing.md).
+Specs never sign in themselves. A `setup` project mints one session per role into
+`tests/e2e/.auth/`, and every spec replays it, so a suite makes one sign-in call per role.
+See [Testing](docs/testing.md).
 
-### Local Database (no Neon account)
+### Local Database (no Neon database)
 
 ```bash
 make db-local            # Terminal 1: start a local Postgres (PGlite), leave running
@@ -188,6 +192,7 @@ make db-local-studio     # Prisma Studio pointed at it
 
 Backed by Prisma 7's bundled PGlite — real Postgres compiled to WebAssembly, so enums,
 JSON, Decimal and advisory locks behave like production. Your `.env` is never touched.
+Sign-in runs inside the app against that database, so it needs no network.
 
 ### Screenshots
 
@@ -198,7 +203,7 @@ pnpm shot --list                  # Every named screen and role
 pnpm shot --stop                  # Stop the cached dev server
 ```
 
-The dev server and each Clerk session are cached between calls, so a warm capture takes
+The dev server and each role's session are cached between calls, so a warm capture takes
 seconds. See [App Screenshots](docs/screenshots.md).
 
 ### Database (Prisma)
@@ -230,8 +235,9 @@ make help            # List all available commands
 
 | Variable | Description |
 |---|---|
-| `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key (starts with `pk_`) |
-| `NUXT_CLERK_SECRET_KEY` | Clerk secret key (starts with `sk_`) |
+| `BETTER_AUTH_SECRET` | Signs session cookies. 32+ characters, a different value per environment. Generate with `openssl rand -base64 32` |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key. `.env.example` holds the always-pass test key |
+| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key. `.env.example` holds the always-pass test key |
 | `DATABASE_URL` | Postgres connection string. Keep the default from `.env.example`, which points at local PGlite |
 | `DIRECT_URL` | Unpooled endpoint for Prisma Migrate; only needed with Neon's `-pooler` host |
 
@@ -253,8 +259,9 @@ make help            # List all available commands
 ├── app/
 │   ├── components/        # Vue components
 │   ├── layouts/           # Layout components
-│   ├── lib/               # Shared utilities (Prisma singleton)
-│   ├── middleware/        # Sends signed-out visitors on /app/** to /
+│   ├── composables/       # useTurnstile() for the sign-up bot check
+│   ├── lib/               # Shared utilities (Prisma singleton, auth client)
+│   ├── middleware/        # Route middleware (auth.global.ts guards /app/**)
 │   └── pages/             # Page components (auto-routed)
 ├── docs/                  # Detailed documentation
 ├── prisma/
@@ -267,9 +274,10 @@ make help            # List all available commands
 │   ├── quiet.mjs          # Buffers command output; one line when it passes
 │   └── shot.mjs           # `pnpm shot` — screenshot the running app
 ├── server/
-│   ├── api/               # API route handlers
+│   ├── api/               # API route handlers (auth/[...all].ts mounts Better Auth)
 │   ├── middleware/        # Answers 401 to signed-out calls on /api/**
-│   └── plugins/           # Server startup plugins (env validation)
+│   ├── plugins/           # Server startup plugins (env validation)
+│   └── utils/             # Server helpers (auth.ts: Better Auth config)
 ├── tests/
 │   ├── unit/              # Vitest — pure logic, no DB or browser
 │   └── e2e/               # Playwright, with the captured-session auth fixture
@@ -293,7 +301,7 @@ Exact versions live in `package.json`.
 |---|---|
 | Nuxt | Vue.js framework |
 | Nuxt UI | UI component library |
-| Clerk | Authentication & user management |
+| Better Auth | Authentication, self-hosted in the app |
 | Prisma | Database ORM |
 | TypeScript | Type safety |
 | Tailwind CSS | Utility-first CSS (via Nuxt UI) |
@@ -308,7 +316,7 @@ Exact versions live in `package.json`.
 
 | Doc | When to read |
 |---|---|
-| [Environment Setup](docs/environment-setup.md) | Env vars, running without Neon, sharing values across checkouts |
+| [Environment Setup](docs/environment-setup.md) | Env vars, auth and Turnstile setup, running without a Neon database, sharing values across checkouts |
 | [Commands Reference](docs/commands-reference.md) | All available commands |
 | [Testing](docs/testing.md) | Unit and E2E tests, and the captured-session fixture |
 | [Test Accounts](docs/test-accounts.md) | Credentials and seed data |
@@ -337,9 +345,10 @@ make prisma-reset      # Reset database (dev only — WARNING: deletes all data)
 
 ### Authentication issues
 
-- Verify both Clerk keys are set and match your Clerk application
-- `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` must start with `pk_`
-- `NUXT_CLERK_SECRET_KEY` must start with `sk_`
+- Run `make doctor` — it checks `BETTER_AUTH_SECRET`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`
+- `BETTER_AUTH_SECRET` must be at least 32 characters
+- Sign-up fails on a deployed app: the Turnstile widget needs real keys, and the app's hostname on the widget's hostname list (see [Auth for deployed environments](#auth-for-deployed-environments))
+- Sign-in says too many requests on a deployed app: the rate limit is 10 sign-ins a minute per address
 
 ### CI failures
 

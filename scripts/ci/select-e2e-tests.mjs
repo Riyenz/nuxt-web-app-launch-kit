@@ -50,8 +50,15 @@ const RULES = [
     name: 'authentication',
     patterns: [
       /^app\/middleware\/auth\.global\.ts$/,
-      /^app\/utils\/clerk-session\.ts$/,
-      /^app\/layouts\/default\.vue$/
+      /^app\/stores\/auth\.ts$/,
+      /^app\/lib\/auth-client\.ts$/,
+      /^app\/plugins\/auth\.client\.ts$/,
+      /^app\/utils\/auth-redirect\.ts$/,
+      /^app\/composables\/useTurnstile\.ts$/,
+      /^app\/pages\/auth\//,
+      /^app\/layouts\/default\.vue$/,
+      /^server\/utils\/auth\.ts$/,
+      /^server\/api\/auth\//
     ],
     specs: AUTH_SPECS
   },

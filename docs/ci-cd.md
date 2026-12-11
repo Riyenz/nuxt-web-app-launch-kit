@@ -17,9 +17,9 @@ The CI workflow runs on pull requests into `develop` or `master` — **not** on 
 commit is also the develop tip. Runs are grouped per PR with `cancel-in-progress: true`,
 so pushing again cancels the superseded run.
 
-The E2E workflow runs on pull requests into `master` only, grouped per PR but **not** cancelled
-in progress — the suite signs in against the shared Clerk development
-instance and cleans up in `afterEach` hooks, and a canceled runner never reaches them.
+The E2E workflow runs on pull requests into `master` only, grouped per PR, and a new push
+cancels the run in progress. Nothing outlives a run: the app, its auth and its database
+all live on the runner.
 
 `.github/workflows/preview-db.yml` runs when any pull request closes and when a git branch is deleted. It deletes the Neon branch named after that git branch. GitHub runs the branch-delete trigger only from the copy of the workflow on the default branch.
 
@@ -58,7 +58,9 @@ It runs against a Postgres service container (not Neon), migrated and seeded in 
 then checked with `pnpm seed:check`, and against the production build rather than the
 dev server. `DB_POOL_MAX: '10'` opts out of the single-connection default in
 `app/lib/db-adapter.ts`, which exists for local PGlite and cannot tell the two
-`localhost` URLs apart.
+`localhost` URLs apart. Auth runs inside the app on the runner, so the job needs no auth
+secrets: it makes a throwaway `BETTER_AUTH_SECRET` and uses Cloudflare's Turnstile test
+keys. The auth tables come from the same migrations as everything else.
 
 There is deliberately **no `paths-ignore`**: the job is a required status check on
 `master`, and a workflow that never triggers reports nothing — leaving a docs-only PR
@@ -74,7 +76,8 @@ Full detail, including the rules table and its fallbacks, is in [Testing](testin
 - **Build**: only on the release PR; feature PRs rely on the Vercel preview deployment
 - **Tests**: unit tests and selected E2E specs, both on the release PR
 - **Lighthouse**: only on the release PR, and only its SEO score is a gate
-- **Required secrets**: `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `NUXT_CLERK_SECRET_KEY` for the build and E2E jobs (`make setup-secrets` syncs them from `.env`)
+- **Auth in CI**: no GitHub auth secrets. Each run makes a throwaway `BETTER_AUTH_SECRET` and uses Cloudflare's Turnstile test keys (`ci.yml`, `e2e.yml`)
+- **Required secrets**: only `NEON_PROJECT_ID` and `NEON_API_KEY`, for the preview cleanup (`make setup-secrets` syncs them from `.env`)
 - **Preview databases**: a preview build creates a Neon branch named after the git branch; closing the pull request deletes it
 - **Develop and production**: the Vercel build migrates the `DATABASE_URL` stored for that environment
 - **Fork PRs**: the cleanup workflow skips forked PRs because GitHub does not expose repository secrets there
@@ -125,5 +128,6 @@ Key configuration:
 - CI installs dependencies, then runs lint and typecheck
 - Preview cleanup requires the `NEON_PROJECT_ID` and `NEON_API_KEY` GitHub Actions secrets
 - The Vercel build requires `NEON_PROJECT_ID`, `NEON_PREVIEW_API_KEY`, and a stored `DATABASE_URL` for production and for the `develop` preview
+- The deployed app requires `BETTER_AUTH_SECRET`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in Vercel's Production and Preview environments, with real Turnstile keys
 
 See [neon-database-branching.md](neon-database-branching.md) for the full PR database setup.

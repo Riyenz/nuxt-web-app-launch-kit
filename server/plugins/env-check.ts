@@ -7,16 +7,22 @@ export default defineNitroPlugin(() => {
       validationHint: 'Must start with postgresql://, postgres://, or prisma+postgres://'
     },
     {
-      key: 'NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
-      hint: 'Get from dashboard.clerk.com → API Keys',
-      validate: (v: string) => v.startsWith('pk_'),
-      validationHint: 'Must start with pk_'
+      key: 'BETTER_AUTH_SECRET',
+      hint: 'Generate one with `openssl rand -base64 32`',
+      validate: (v: string) => v.length >= 32,
+      validationHint: 'Must be at least 32 characters'
     },
     {
-      key: 'NUXT_CLERK_SECRET_KEY',
-      hint: 'Get from dashboard.clerk.com → API Keys',
-      validate: (v: string) => v.startsWith('sk_'),
-      validationHint: 'Must start with sk_'
+      key: 'NUXT_PUBLIC_TURNSTILE_SITE_KEY',
+      hint: 'Cloudflare dashboard → Turnstile → your widget. Local and CI use the test key in .env.example',
+      validate: (v: string) => v.length > 0,
+      validationHint: 'Must not be empty'
+    },
+    {
+      key: 'TURNSTILE_SECRET_KEY',
+      hint: 'Cloudflare dashboard → Turnstile → your widget. Local and CI use the test key in .env.example',
+      validate: (v: string) => v.length > 0,
+      validationHint: 'Must not be empty'
     }
   ]
 

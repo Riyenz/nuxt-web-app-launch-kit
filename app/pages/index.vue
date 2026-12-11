@@ -184,7 +184,7 @@
                       Nuxt 4 + UI 4
                     </div>
                     <div class="rounded-lg bg-elevated p-2">
-                      Clerk Auth
+                      Better Auth
                     </div>
                     <div class="rounded-lg bg-elevated p-2">
                       Prisma ORM
@@ -540,7 +540,7 @@
               <span class="text-lg font-semibold text-highlighted">Nuxt Launch Kit</span>
             </div>
             <p class="mt-4 max-w-sm text-sm text-muted">
-              A modern SaaS boilerplate with Nuxt UI, Clerk auth, and Prisma to help you ship with confidence.
+              A modern SaaS boilerplate with Nuxt UI, Better Auth, and Prisma to help you ship with confidence.
             </p>
           </div>
 
@@ -606,10 +606,8 @@
 
 <script lang="ts" setup>
 import type { PricingPlanProps } from '@nuxt/ui'
-import { useAuth, useClerk } from '@clerk/vue'
 
-const { isSignedIn } = useAuth()
-const clerk = useClerk()
+const { isSignedIn } = storeToRefs(useAuthStore())
 const currentYear = new Date().getFullYear()
 
 const navLinks = [
@@ -641,7 +639,7 @@ const features = [
   },
   {
     icon: 'hugeicons:authorized',
-    title: 'Clerk authentication included',
+    title: 'Better Auth included',
     description: 'Built-in login, protected routes, and user sessions for production use.'
   },
   {
@@ -755,7 +753,7 @@ const footerColumns = [
 ]
 
 function openLogin() {
-  clerk.value?.openSignIn()
+  void navigateTo('/auth/sign-in')
 }
 
 function handlePrimaryAction() {
