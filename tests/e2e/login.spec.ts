@@ -14,11 +14,12 @@ test.describe('authentication', () => {
     await expect(page.getByRole('link', { name: 'LaunchKit' }).first()).toBeVisible()
   })
 
-  test('the dashboard is not reachable signed out', async ({ page }) => {
+  test('a signed-out visitor is sent from the dashboard back to the landing page', async ({ page }) => {
     await page.goto('/app/dashboard')
 
-    // app/middleware/auth.ts throws a 401 rather than redirecting, so the dashboard
-    // heading must never render.
+    // Waiting for the redirect is what makes this fail when the guard is missing: a bare
+    // toBeHidden() passes on the blank page before the client app has rendered anything.
+    await page.waitForURL(url => url.pathname === '/')
     await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeHidden()
   })
 })

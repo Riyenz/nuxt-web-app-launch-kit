@@ -80,6 +80,12 @@ export default defineNuxtConfig({
 
   compatibilityDate: '2025-01-15',
 
+  // server/middleware/clerk.ts registers Clerk itself, so its API guard runs after the
+  // session is resolved.
+  clerk: {
+    skipServerMiddleware: true
+  },
+
   eslint: {
     config: {
       stylistic: {

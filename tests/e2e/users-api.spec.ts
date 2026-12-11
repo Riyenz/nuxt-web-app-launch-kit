@@ -19,4 +19,10 @@ test.describe('GET /api/users', () => {
     expect(alice.name).toBe(SEED_USER_NAME)
     expect(alice.posts.length).toBeGreaterThan(0)
   })
+
+  test('answers 401 to a signed-out request', async ({ request }) => {
+    const response = await request.get('/api/users')
+
+    expect(response.status()).toBe(401)
+  })
 })

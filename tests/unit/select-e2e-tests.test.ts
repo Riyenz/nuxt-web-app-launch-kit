@@ -25,6 +25,18 @@ describe('selectE2eTests', () => {
     expect(selection.matchedRules).toContain('full suite fallback')
   })
 
+  it.each([
+    'prisma.config.ts',
+    '.npmrc',
+    'shared/utils/format.ts',
+    'modules/analytics.ts'
+  ])('runs the full suite when %s changes alone', (file) => {
+    const selection = selectE2eTests([file])
+
+    expect(selection.isFullSuite).toBe(true)
+    expect(selection.specs.length).toBeGreaterThan(1)
+  })
+
   // The safety net: an unclassified runtime file must never be silently skipped,
   // because that is how a rules table goes stale without anyone noticing.
   it('runs the full suite for a runtime file no rule claims', () => {

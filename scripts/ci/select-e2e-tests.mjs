@@ -63,7 +63,8 @@ const RULES = [
   {
     name: 'authentication',
     patterns: [
-      /^app\/middleware\/auth\.ts$/,
+      /^app\/middleware\/auth\.global\.ts$/,
+      /^app\/utils\/clerk-session\.ts$/,
       /^app\/layouts\/default\.vue$/
     ],
     specs: AUTH_SPECS
@@ -82,17 +83,22 @@ const FULL_SUITE_PATTERNS = [
   /^\.github\/workflows\/e2e\.yml$/,
   /^app\/app\.config\.ts$/,
   /^app\/app\.vue$/,
+  /^\.npmrc$/,
   /^app\/lib\/(db-adapter|prisma|prepared-statement-race)\.ts$/,
   /^generated\//,
+  /^modules\//,
   /^nuxt\.config\.ts$/,
   /^package\.json$/,
   /^playwright\.config\.ts$/,
   /^pnpm-lock\.yaml$/,
+  /^prisma\.config\.ts$/,
   /^prisma\/migrations\//,
   /^prisma\/schema\.prisma$/,
   /^prisma\/seed(-integrity)?\.ts$/,
   /^scripts\/ci\/(deploy-migrate|select-e2e-tests)\.mjs$/,
+  /^server\/middleware\//,
   /^server\/plugins\//,
+  /^shared\//,
   /^tests\/e2e\/auth\.setup\.ts$/,
   /^tests\/e2e\/global-setup\.ts$/,
   /^tests\/e2e\/helpers\//,
