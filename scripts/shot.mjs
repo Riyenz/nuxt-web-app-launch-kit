@@ -5,7 +5,6 @@
 //   pnpm shot /app/dashboard --as owner          # any path
 //   pnpm shot landing dashboard --dark           # several screens, one browser
 //   pnpm shot dashboard --do "click:button"      # click through before the shot
-//   pnpm shot dashboard --upload                 # public link for phone review
 //   pnpm shot --list                             # every named screen
 //   pnpm shot --stop                             # stop the background dev server
 //
@@ -73,7 +72,6 @@ Options
   --relabel <a=>b>   replace the text a with b just before the shot; repeatable
   --name <basename>  output file name
   --out <dir>        output directory (default: .shots)
-  --upload           upload each PNG and print a public link
   --port <n>         dev server port
   --base-url <url>   use a server that is already running elsewhere
   --fresh            re-mint the Clerk session instead of reusing the cached one
@@ -114,7 +112,6 @@ function parseArgs(argv) {
     isResponsive: false,
     isDark: false,
     isFull: false,
-    isUpload: false,
     isFresh: false,
     clip: null,
     relabels: [],
@@ -176,9 +173,6 @@ function parseArgs(argv) {
         break
       case '--out':
         options.outDir = path.resolve(ROOT, next())
-        break
-      case '--upload':
-        options.isUpload = true
         break
       case '--port':
         options.port = Number(next())
@@ -528,11 +522,6 @@ async function runAction(page, action) {
   await settle(page, 8_000)
 }
 
-function upload(file) {
-  const result = spawn('node', [path.join(ROOT, 'scripts', 'upload.mjs'), file], { stdio: 'inherit' })
-  return new Promise(resolve => result.on('exit', resolve))
-}
-
 // Swaps one string for another in every text node, for a capture that has to carry a
 // chosen identity rather than the seed's — a hand-out or a mockup where the seeded name
 // and its +clerk_test address would be wrong. It runs after the actions and just before
@@ -663,12 +652,6 @@ async function main() {
   const server = isServerReused ? `server reused ${formatSeconds(serverSeconds)}` : `server started ${formatSeconds(serverSeconds)}`
   const label = results.length === 1 ? 'capture' : 'captures'
   console.log(`\n${results.length} ${label} in ${formatSeconds(runClock())}  ·  ${server}  ·  browser ${formatSeconds(browserSeconds)}  ·  sign-ins ${signIns}`)
-
-  if (options.isUpload) {
-    for (const result of results) {
-      await upload(result.file)
-    }
-  }
 }
 
 main().catch((error) => {

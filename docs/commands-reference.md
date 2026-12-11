@@ -82,20 +82,6 @@ pnpm shot dashboard --relabel 'Alice Johnson=>Maria Santos'   # Swap text just b
 Prefer the `screenshot` subagent over calling this inline — see
 [App Screenshots](screenshots.md).
 
-## Cloud File Review
-
-```bash
-pnpm upload <file>       # Upload a file and print a public link
-pnpm upload --prune      # Only delete the files older than 7 days
-```
-
-Uploads to a Vercel Blob store and prints a URL that previews inline on a phone — videos
-stream, PDFs and images render, no download first. Needs `BLOB_READ_WRITE_TOKEN` in
-`.env` and the `vercel` CLI. The links are public, so ask before uploading.
-
-Every run first deletes anything in the store older than 7 days — Blob has no expiry of its
-own, and a Hobby store's 1 GB cap fills up fast. A failed cleanup never blocks the upload.
-
 ## Environment Commands
 
 ```bash

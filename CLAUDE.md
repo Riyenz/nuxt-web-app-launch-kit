@@ -105,9 +105,3 @@ playwright-cli close
 Credentials and seed data: [Test Accounts](docs/test-accounts.md).
 
 Skill reference: the `playwright-cli` skill.
-
-## Reviewing Generated Assets
-
-When you generate a reviewable artifact — a screenshot, an image, a video, a PDF —
-**offer to upload it for phone review**: `pnpm upload <file>` returns a public URL that
-previews inline on mobile. Ask before uploading, since the links are public.

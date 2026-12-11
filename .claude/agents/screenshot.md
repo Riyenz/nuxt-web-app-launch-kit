@@ -33,7 +33,6 @@ session lives for 6 hours. Run it from the repository root.
 | `--clip <selector>` | One element, e.g. `--clip "[role=dialog]"` |
 | `--do <action>` | Act first; repeatable: `click:<sel>` `text:<visible text>` `fill:<sel>=<v>` `wait:<sel>` `press:<key>` `scroll:<sel>` `sleep:<ms>` |
 | `--name <basename>` | Name the output file |
-| `--upload` | Also print a public link for phone review |
 | `--fresh` | Sign in again when a shot lands on the signed-out page |
 
 Full reference: `docs/screenshots.md`.

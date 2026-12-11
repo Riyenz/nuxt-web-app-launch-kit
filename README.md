@@ -218,7 +218,6 @@ make init            # First-time setup (install deps + generate Prisma client)
 pnpm bootstrap       # Same idea for a shared-env checkout (install + decode .env if missing + generate)
 make doctor          # Check environment variables and service connectivity
 make setup-secrets   # Sync CI/CD variables from .env to GitHub Actions secrets
-pnpm upload <file>   # Upload a file and print a public link for phone review
 make clean           # Clean build artifacts
 make help            # List all available commands
 ```

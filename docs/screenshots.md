@@ -36,7 +36,6 @@ pnpm shot landing dashboard                    # two screens, one run
 pnpm shot /app/dashboard                       # any path
 pnpm shot dashboard --mobile --dark            # phone, dark mode
 pnpm shot dashboard --responsive               # desktop + mobile in one run
-pnpm shot dashboard --upload                   # capture, then print a phone link
 ```
 
 ## Options
@@ -54,7 +53,6 @@ pnpm shot dashboard --upload                   # capture, then print a phone lin
 | `--relabel <a=>b>` | Replace the text `a` with `b` just before the shot; repeatable |
 | `--name <basename>` | Output file name |
 | `--out <dir>` | Output directory, default `.shots` |
-| `--upload` | Upload each PNG and print a public link (see `pnpm upload`) |
 | `--port <n>` / `--base-url <url>` | Choose the port, or point at a server you already run |
 | `--fresh` | Sign in again instead of reusing the cached session |
 | `--list` / `--status` / `--stop` | Screens; server and session state; stop the server |
