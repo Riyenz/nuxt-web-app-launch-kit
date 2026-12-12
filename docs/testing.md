@@ -60,10 +60,11 @@ such as `signInAsOwner` or `signInWithEmail`:
 
 ```ts
 import { signInAsOwner } from './helpers/auth'
+import { dashboardGreeting } from './helpers/dashboard'
 
 test('the dashboard renders', async ({ page }) => {
   await signInAsOwner(page)
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  await expect(dashboardGreeting(page)).toBeVisible()
 })
 ```
 

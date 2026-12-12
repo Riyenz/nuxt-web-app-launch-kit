@@ -8,6 +8,7 @@ Every piece of UI is a Nuxt UI component, so the whole app looks the same and it
 - Plain elements are for layout and text only: a `<div>` with flex, grid, gap or padding classes, headings and paragraphs.
 - Don't create custom components in `app/components/`. Compose Nuxt UI components in the page.
 - The one exception is Inspira UI. Copy an Inspira component from <https://inspira-ui.com> into `app/components/inspira/`, import `cn` from `~/lib/utils`, and use it with the folder prefix: `<InspiraMarquee>`. Copy only the components a page uses.
+- A copy is owned code, so make it fit the app once instead of patching each call. Delete hard-coded colours so it takes the theme's, delete props no page passes, stop its animations under `prefers-reduced-motion`, and name boolean props with `is` like any other boolean (`isPathShown`, not upstream's `path`).
 - Don't restyle one use of a component with classes. Change its look for the whole app in `app/app.config.ts`.
 - If no Nuxt UI component fits, stop and ask before building one.
 

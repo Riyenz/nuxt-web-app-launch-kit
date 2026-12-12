@@ -34,9 +34,9 @@ Nuxt's own version and keeps every config key type-checked. **Bump the two toget
 
 ### UI Components
 
-Build every UI element from **Nuxt UI** components. Never hand-build buttons, cards or badges, and don't add custom components. See [Building UI](coding-scenarios/component-development.md). The app-level color scheme is:
+Build every UI element from **Nuxt UI** components. Never hand-build buttons, cards or badges, and don't add custom components. The one exception is the Inspira UI copies in `app/components/inspira/`. See [Building UI](coding-scenarios/component-development.md). The app-level color scheme is:
 
-- Primary: blue
+- Primary: indigo
 - Secondary: indigo
 - Neutral: slate
 

@@ -65,8 +65,8 @@ pnpm shot dashboard --responsive               # desktop + mobile in one run
 `type:<text>` `hover:<selector>` `wait:<selector>` `scroll:<selector>` `sleep:<ms>`
 
 ```bash
-pnpm shot dashboard --do "click:button[aria-label='Export']" --clip "[role=dialog]"
-pnpm shot dashboard --do "text:Last 30 days" --name range-menu
+pnpm shot dashboard --do "click:button[aria-label^='Notifications']" --clip "[role=dialog]"
+pnpm shot dashboard --do "click:[role=tab]:has-text('Orders')" --name orders-chart
 ```
 
 ### `--relabel`
