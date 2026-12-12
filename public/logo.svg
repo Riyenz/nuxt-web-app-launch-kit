@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <title>Stockroom</title>
+  <g transform="translate(0 -0.8)">
+    <path d="M16 3.5 27 10 16 16.5 5 10Z" fill="#a3b3ff"/>
+    <path d="M11.45 6.19 22.45 12.69 20.55 13.81 9.55 7.31Z" fill="#ffffff" fill-opacity="0.9"/>
+  </g>
+  <path d="M5 10 16 16.5V29.5L5 23Z" fill="#4f39f6" transform="translate(-0.7 0.4)"/>
+  <g transform="translate(0.7 0.4)">
+    <path d="M16 16.5 27 10V23L16 29.5Z" fill="#312c85"/>
+    <path d="M20.55 13.81 22.45 12.69V25.69L20.55 26.81Z" fill="#ffffff" fill-opacity="0.3"/>
+  </g>
+</svg>
