@@ -29,6 +29,7 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:install": "playwright install chromium",
     "shot": "node scripts/shot.mjs",
+    "landing:pictures": "node scripts/landing-pictures.mjs",
     "seed": "pnpm tsx prisma/seed.ts",
     "seed:check": "tsx prisma/seed-integrity.ts",
     "storybook": "STORYBOOK_DISABLE_NUXT_FONTS=1 storybook dev -p 6006",

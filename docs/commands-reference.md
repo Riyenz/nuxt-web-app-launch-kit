@@ -78,6 +78,7 @@ pnpm shot dashboard --responsive # Desktop and mobile in one run
 pnpm shot --list                 # Every named screen and role
 pnpm shot --stop                 # Stop the cached dev server
 pnpm shot dashboard --relabel 'Alice Johnson=>Maria Santos'   # Swap text just before the shot
+pnpm landing:pictures            # Redraw public/landing/dashboard-{light,dark}.png for the landing hero
 ```
 
 Prefer the `screenshot` subagent over calling this inline — see
