@@ -24,3 +24,12 @@ test.describe('GET /api/users', () => {
     expect(response.status()).toBe(401)
   })
 })
+
+test.describe('GET /api/_nuxt_icon', () => {
+  test('serves icons to a signed-out visitor', async ({ request }) => {
+    const response = await request.get('/api/_nuxt_icon/hugeicons.json?icons=credit-card')
+
+    expect(response.status()).toBe(200)
+    expect((await response.json()).icons).toHaveProperty('credit-card')
+  })
+})

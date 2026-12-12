@@ -1,6 +1,6 @@
 import { getAuth } from '../utils/auth'
 
-const PUBLIC_API_PREFIXES = ['/api/auth/']
+const PUBLIC_API_PREFIXES = ['/api/auth/', '/api/_nuxt_icon/']
 
 function getApiPaths(requestPath: string) {
   const rawPath = requestPath.split('?')[0]!.replace(/[/\\]+/g, '/')
