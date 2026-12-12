@@ -76,5 +76,9 @@ export default defineNuxtConfig({
         braceStyle: '1tbs'
       }
     }
+  },
+
+  icon: {
+    fallbackToApi: false
   }
 })
