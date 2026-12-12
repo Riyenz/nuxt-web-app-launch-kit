@@ -8,10 +8,11 @@ export type LinkItem = { label: string, to: string }
 
 export type Channel = { name: string, icon: string }
 
-export type Feature = { tone: FeatureTone, title: string, description: string, to: string }
+export type Feature = { visual: 'orders' | 'stock' | 'payout', tone: FeatureTone, title: string, description: string, to: string }
 
 export type FeatureRow = {
   id: string
+  visual: 'feed' | 'customers' | 'orbit'
   title: string
   body: string
   openItem: string
@@ -31,14 +32,15 @@ export const siteNav: readonly LinkItem[] = [
 export const channels: readonly Channel[] = Object.entries(channelIcons).map(([name, icon]) => ({ name, icon }))
 
 export const features: readonly Feature[] = [
-  { tone: 'light', title: 'Orders in one place', description: 'Every order from your store, Instagram and markets lands in one list, ready to pack.', to: '/#orders' },
-  { tone: 'mid', title: 'Stock that warns you', description: 'Get told before a best seller runs out, with how many days of stock are left.', to: '/#channels' },
-  { tone: 'deep', title: 'Payouts you can follow', description: 'See what you earned, what is on its way to your bank and when it arrives.', to: '/#pricing' }
+  { visual: 'orders', tone: 'light', title: 'Orders in one place', description: 'Every order from your store, Instagram and markets lands in one list, ready to pack.', to: '/#orders' },
+  { visual: 'stock', tone: 'mid', title: 'Stock that warns you', description: 'Get told before a best seller runs out, with how many days of stock are left.', to: '/#channels' },
+  { visual: 'payout', tone: 'deep', title: 'Payouts you can follow', description: 'See what you earned, what is on its way to your bank and when it arrives.', to: '/#pricing' }
 ]
 
 export const featureRows: readonly FeatureRow[] = [
   {
     id: 'orders',
+    visual: 'feed',
     title: 'See every order the moment it lands',
     body: 'New orders, payments and reviews arrive in one live feed, so nothing waits in an inbox.',
     openItem: 'reminders',
@@ -50,6 +52,7 @@ export const featureRows: readonly FeatureRow[] = [
   },
   {
     id: 'customers',
+    visual: 'customers',
     title: 'Know your best customers by name',
     body: 'Stockroom ranks customers by what they spend and how often they come back.',
     openItem: 'repeat',
@@ -61,6 +64,7 @@ export const featureRows: readonly FeatureRow[] = [
   },
   {
     id: 'channels',
+    visual: 'orbit',
     title: 'Sell everywhere, run it from one place',
     body: 'Connect the channels you already sell on. Stock and orders stay in step across all of them.',
     openItem: 'payments',

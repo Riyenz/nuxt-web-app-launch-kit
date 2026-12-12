@@ -647,22 +647,15 @@
             </p>
             <div class="mt-3 space-y-2">
               <div
+                v-for="detail in payoutDetails"
+                :key="detail.label"
                 class="
                   flex items-center justify-between rounded-xl border
                   border-default px-3 py-2.5 text-sm
                 "
               >
-                <span class="text-muted">Amount</span>
-                <span class="font-semibold text-highlighted">{{ usd(payout.amount, 2) }}</span>
-              </div>
-              <div
-                class="
-                  flex items-center justify-between rounded-xl border
-                  border-default px-3 py-2.5 text-sm
-                "
-              >
-                <span class="text-muted">Arrives</span>
-                <span class="font-semibold text-highlighted">{{ payout.arrives }}</span>
+                <span class="text-muted">{{ detail.label }}</span>
+                <span class="font-semibold text-highlighted">{{ detail.value }}</span>
               </div>
             </div>
             <div class="mt-3">
@@ -753,13 +746,13 @@
         >
           <div
             class="h-48 overflow-hidden px-6 pt-6"
-            :class="feature.tone === 'deep' ? '' : `
+            :class="feature.visual === 'payout' ? '' : `
               mask-[linear-gradient(to_bottom,white_62%,transparent)]
             `"
             inert
           >
             <div
-              v-if="feature.tone === 'light'"
+              v-if="feature.visual === 'orders'"
               class="rounded-xl bg-default p-4 shadow-sm"
             >
               <div class="flex items-center justify-between text-xs">
@@ -791,7 +784,7 @@
             </div>
 
             <div
-              v-else-if="feature.tone === 'mid'"
+              v-else-if="feature.visual === 'stock'"
               class="rounded-xl bg-default p-4 shadow-sm"
             >
               <p class="text-xs font-medium text-highlighted">
@@ -967,32 +960,35 @@
       "
     >
       <div
-        :id="featureRows[0]!.id"
+        v-for="(row, index) in featureRows"
+        :id="row.id"
+        :key="row.id"
         class="
           grid scroll-mt-8 items-center gap-10
           md:grid-cols-2
         "
       >
-        <div>
+        <div :class="index % 2 ? 'md:order-last' : ''">
           <h3
             class="
               text-3xl/tight font-semibold text-highlighted
               sm:text-4xl/tight
             "
           >
-            {{ featureRows[0]!.title }}
+            {{ row.title }}
           </h3>
           <p class="mt-4 text-muted">
-            {{ featureRows[0]!.body }}
+            {{ row.body }}
           </p>
           <div class="mt-6">
             <UAccordion
-              :items="featureRows[0]!.items"
-              :default-value="featureRows[0]!.openItem"
+              :items="row.items"
+              :default-value="row.openItem"
             />
           </div>
         </div>
         <div
+          v-if="row.visual === 'feed'"
           class="
             h-104 overflow-hidden rounded-3xl bg-primary/10 p-5
             sm:p-8
@@ -1013,20 +1009,11 @@
             </InspiraAnimatedList>
           </div>
         </div>
-      </div>
-
-      <div
-        :id="featureRows[1]!.id"
-        class="
-          grid scroll-mt-8 items-center gap-10
-          md:grid-cols-2
-        "
-      >
         <div
+          v-else-if="row.visual === 'customers'"
           class="
             rounded-3xl bg-primary-950 p-5
             sm:p-8
-            md:order-first
           "
         >
           <div
@@ -1085,54 +1072,8 @@
             </ul>
           </div>
         </div>
-        <div>
-          <h3
-            class="
-              text-3xl/tight font-semibold text-highlighted
-              sm:text-4xl/tight
-            "
-          >
-            {{ featureRows[1]!.title }}
-          </h3>
-          <p class="mt-4 text-muted">
-            {{ featureRows[1]!.body }}
-          </p>
-          <div class="mt-6">
-            <UAccordion
-              :items="featureRows[1]!.items"
-              :default-value="featureRows[1]!.openItem"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div
-        :id="featureRows[2]!.id"
-        class="
-          grid scroll-mt-8 items-center gap-10
-          md:grid-cols-2
-        "
-      >
-        <div>
-          <h3
-            class="
-              text-3xl/tight font-semibold text-highlighted
-              sm:text-4xl/tight
-            "
-          >
-            {{ featureRows[2]!.title }}
-          </h3>
-          <p class="mt-4 text-muted">
-            {{ featureRows[2]!.body }}
-          </p>
-          <div class="mt-6">
-            <UAccordion
-              :items="featureRows[2]!.items"
-              :default-value="featureRows[2]!.openItem"
-            />
-          </div>
-        </div>
         <div
+          v-else
           class="
             relative flex h-104 items-center justify-center overflow-hidden
             rounded-3xl bg-primary-50
@@ -1151,51 +1092,35 @@
               class="size-10"
             >
           </div>
-          <InspiraOrbit
-            v-for="(channel, index) in innerOrbit"
-            :key="channel.name"
-            :radius="84"
-            :duration="24"
-            :delay="index * 8"
-            :is-path-shown="index === 0"
-            class="size-11"
+          <template
+            v-for="ring in orbitRings"
+            :key="ring.radius"
           >
-            <div
-              class="
-                flex size-11 items-center justify-center rounded-full border
-                border-default bg-default shadow-sm
-              "
-              :title="channel.name"
+            <InspiraOrbit
+              v-for="(channel, position) in ring.channels"
+              :key="channel.name"
+              :radius="ring.radius"
+              :duration="ring.duration"
+              :delay="position * ring.duration / ring.channels.length"
+              :is-path-shown="position === 0"
+              :direction="ring.direction"
+              :class="ring.size"
             >
-              <UIcon
-                :name="channel.icon"
-                class="size-5 text-highlighted"
-              />
-            </div>
-          </InspiraOrbit>
-          <InspiraOrbit
-            v-for="(channel, index) in outerOrbit"
-            :key="channel.name"
-            :radius="150"
-            :duration="32"
-            :delay="index * 32 / 3"
-            :is-path-shown="index === 0"
-            direction="reverse"
-            class="size-12"
-          >
-            <div
-              class="
-                flex size-12 items-center justify-center rounded-full border
-                border-default bg-default shadow-sm
-              "
-              :title="channel.name"
-            >
-              <UIcon
-                :name="channel.icon"
-                class="size-5 text-highlighted"
-              />
-            </div>
-          </InspiraOrbit>
+              <div
+                class="
+                  flex items-center justify-center rounded-full border
+                  border-default bg-default shadow-sm
+                "
+                :class="ring.size"
+                :title="channel.name"
+              >
+                <UIcon
+                  :name="channel.icon"
+                  class="size-5 text-highlighted"
+                />
+              </div>
+            </InspiraOrbit>
+          </template>
           <div
             class="
               absolute inset-x-4 bottom-4 z-20 flex items-center gap-3
@@ -1319,10 +1244,7 @@
             relative flex flex-col overflow-hidden rounded-3xl p-6
             transition-colors duration-300
           "
-          :class="fit.isBest ? 'bg-primary-950 text-white' : `
-            bg-primary-50 text-default
-            dark:bg-primary-950/30
-          `"
+          :class="fit.tone.card"
         >
           <InspiraBorderBeam
             v-if="fit.isBest"
@@ -1336,13 +1258,13 @@
             <div>
               <p
                 class="text-lg font-semibold"
-                :class="fit.isBest ? 'text-white' : 'text-highlighted'"
+                :class="fit.tone.strong"
               >
                 {{ fit.plan.name }}
               </p>
               <p
                 class="mt-1 text-sm"
-                :class="fit.isBest ? 'text-primary-200' : 'text-toned'"
+                :class="fit.tone.muted"
               >
                 {{ fit.plan.note }}
               </p>
@@ -1355,27 +1277,27 @@
 
           <p
             class="mt-6 text-5xl font-semibold tracking-tight"
-            :class="fit.isBest ? 'text-white' : 'text-highlighted'"
+            :class="fit.tone.strong"
           >
             $<InspiraNumberTicker
               :decimal-places="0"
-              :value="priceFor(fit.plan, period).perMonth"
+              :value="fit.price.perMonth"
               :duration="500"
             /><span class="text-base font-normal opacity-70"> / month</span>
           </p>
           <p
             class="mt-1 text-sm"
-            :class="fit.isBest ? 'text-primary-200' : 'text-toned'"
+            :class="fit.tone.muted"
           >
-            {{ priceFor(fit.plan, period).note }}
+            {{ fit.price.note }}
           </p>
 
           <div class="mt-6">
             <UButton
               :to="primaryCta.to"
               :label="primaryCta.label"
-              :color="fit.isBest ? 'primary' : 'neutral'"
-              :variant="fit.isBest ? 'solid' : 'outline'"
+              :color="fit.tone.buttonColor"
+              :variant="fit.tone.buttonVariant"
               size="lg"
               block
             />
@@ -1383,14 +1305,11 @@
 
           <dl
             class="mt-6 space-y-3 border-t pt-5 text-sm"
-            :class="fit.isBest ? 'border-white/15' : `
-              border-primary-100
-              dark:border-primary-900
-            `"
+            :class="fit.tone.rule"
           >
             <div>
               <div class="flex items-center justify-between">
-                <dt :class="fit.isBest ? 'text-primary-200' : 'text-toned'">
+                <dt :class="fit.tone.muted">
                   Orders a month
                 </dt>
                 <dd class="font-medium">
@@ -1399,26 +1318,23 @@
               </div>
               <div
                 class="mt-2 h-1.5 overflow-hidden rounded-full"
-                :class="fit.isBest ? 'bg-white/15' : `
-                  bg-primary-100
-                  dark:bg-primary-900
-                `"
+                :class="fit.tone.track"
               >
                 <div
                   class="h-full rounded-full transition-[width] duration-300"
-                  :class="fit.isBest ? 'bg-primary-300' : 'bg-primary'"
+                  :class="fit.tone.fill"
                   :style="{ width: `${fit.usedPercent}%` }"
                 />
               </div>
               <p
                 class="mt-1.5 text-xs"
-                :class="fit.isBest ? 'text-primary-200' : 'text-toned'"
+                :class="fit.tone.muted"
               >
                 {{ fit.usageNote }}
               </p>
             </div>
             <div class="flex items-center justify-between">
-              <dt :class="fit.isBest ? 'text-primary-200' : 'text-toned'">
+              <dt :class="fit.tone.muted">
                 Sales channels
               </dt>
               <dd class="flex items-center gap-1.5">
@@ -1432,7 +1348,7 @@
               </dd>
             </div>
             <div class="flex items-center justify-between">
-              <dt :class="fit.isBest ? 'text-primary-200' : 'text-toned'">
+              <dt :class="fit.tone.muted">
                 Team seats
               </dt>
               <dd class="font-medium">
@@ -1450,7 +1366,7 @@
               <UIcon
                 name="hugeicons:tick-02"
                 class="size-4 shrink-0"
-                :class="fit.isBest ? 'text-primary-300' : 'text-primary'"
+                :class="fit.tone.tick"
               />
               {{ item }}
             </li>
@@ -1669,7 +1585,7 @@ import type { OrderStatus } from '~/lib/showcase/dashboard'
 import { count, percent, usd } from '~/lib/showcase/format'
 import { appStores, brandEventColors, channels, featureRows, features, footerColumns, phoneStats, phoneTabs, product, siteNav, socialLinks, topCustomers } from '~/lib/showcase/landing'
 import type { FeatureTone } from '~/lib/showcase/landing'
-import { ORDER_SLIDER, fitPlans, ordersLabel, planIncludes, priceFor } from '~/lib/showcase/pricing'
+import { ORDER_SLIDER, billing, fitPlans, ordersLabel, planIncludes, priceFor } from '~/lib/showcase/pricing'
 import type { BillingPeriod } from '~/lib/showcase/pricing'
 
 const { isSignedIn: isSessionSignedIn } = storeToRefs(useAuthStore())
@@ -1682,12 +1598,15 @@ const primaryCta = computed(() => isSignedIn.value
   : { label: 'Start free trial', to: '/auth/sign-up' })
 
 const period = ref<BillingPeriod>('monthly')
-const periodTabs = [
-  { label: 'Monthly', value: 'monthly' },
-  { label: 'Yearly', value: 'yearly' }
-]
+const periodTabs = (Object.keys(billing) as BillingPeriod[]).map(value => ({ label: billing[value].label, value }))
 const monthlyOrders = ref<number>(ORDER_SLIDER.initial)
-const pricing = computed(() => fitPlans(monthlyOrders.value))
+const pricing = computed(() => {
+  const { best, plans } = fitPlans(monthlyOrders.value)
+  return {
+    best,
+    plans: plans.map(fit => ({ ...fit, tone: planTones[fit.isBest ? 'best' : 'plain'], price: priceFor(fit.plan, period.value) }))
+  }
+})
 
 const payoutCard = ref<HTMLElement[]>()
 const payoutFrom = ref<HTMLElement[]>()
@@ -1703,8 +1622,14 @@ const phoneStatus: Record<OrderStatus, { label: string, tone: string }> = {
   Shipped: { label: 'Shipped', tone: 'text-muted' },
   Refunded: { label: 'Refunded', tone: 'text-muted' }
 }
-const innerOrbit = channels.slice(0, 3)
-const outerOrbit = channels.slice(3)
+const orbitRings = [
+  { radius: 84, duration: 24, direction: 'normal', size: 'size-11', channels: channels.slice(0, 3) },
+  { radius: 150, duration: 32, direction: 'reverse', size: 'size-12', channels: channels.slice(3) }
+] as const
+const payoutDetails = [
+  { label: 'Amount', value: usd(payout.amount, 2) },
+  { label: 'Arrives', value: payout.arrives }
+]
 const phoneChart = smoothAreaPath(dailySales.map(day => day.revenue), { width: 310, height: 88, inset: 8 })
 
 const heroCursors = [
@@ -1712,6 +1637,31 @@ const heroCursors = [
   { name: 'Devon', position: 'top-28 right-2 lg:-right-12', text: 'text-primary-950 dark:text-primary-200', bg: 'bg-primary-950' },
   { name: 'Kristin', position: 'top-[26rem] right-10 lg:right-24', text: 'text-primary-400', bg: 'bg-primary-400' }
 ]
+
+const planTones = {
+  best: {
+    card: 'bg-primary-950 text-white',
+    strong: 'text-white',
+    muted: 'text-primary-200',
+    rule: 'border-white/15',
+    track: 'bg-white/15',
+    fill: 'bg-primary-300',
+    tick: 'text-primary-300',
+    buttonColor: 'primary',
+    buttonVariant: 'solid'
+  },
+  plain: {
+    card: 'bg-primary-50 text-default dark:bg-primary-950/30',
+    strong: 'text-highlighted',
+    muted: 'text-toned',
+    rule: 'border-primary-100 dark:border-primary-900',
+    track: 'bg-primary-100 dark:bg-primary-900',
+    fill: 'bg-primary',
+    tick: 'text-primary',
+    buttonColor: 'neutral',
+    buttonVariant: 'outline'
+  }
+} as const
 
 const featureTones: Record<FeatureTone, { card: string, title: string, body: string, link: string, glow: string }> = {
   light: {
