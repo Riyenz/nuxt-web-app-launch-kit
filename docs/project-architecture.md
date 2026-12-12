@@ -14,7 +14,7 @@
 │   ├── composables/              # useTurnstile.ts: the Cloudflare bot check on sign-up
 │   ├── middleware/               # auth.global.ts sends signed-out visitors on /app/** to /auth/sign-in
 │   ├── pages/auth/               # sign-in.vue and sign-up.vue
-│   ├── plugins/                  # auth.client.ts loads the session at startup and when the tab is shown
+│   ├── plugins/                  # auth.client.ts loads the session once hydration ends and when the tab is shown
 │   ├── stores/                   # Pinia stores for state shared across components (auto-imported), incl. auth.ts
 │   ├── assets/css/               # Global CSS styles
 │   ├── lib/                      # Shared utilities

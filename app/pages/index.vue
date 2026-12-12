@@ -1582,9 +1582,7 @@ import type { FeatureTone } from '~/lib/showcase/landing'
 import { ORDER_SLIDER, billing, fitPlans, ordersLabel, planIncludes, priceFor } from '~/lib/showcase/pricing'
 import type { BillingPeriod } from '~/lib/showcase/pricing'
 
-const { isSignedIn: isSessionSignedIn } = storeToRefs(useAuthStore())
-const isHydrated = ref(!useNuxtApp().isHydrating)
-const isSignedIn = computed(() => isHydrated.value && isSessionSignedIn.value)
+const { isSignedIn } = storeToRefs(useAuthStore())
 const currentYear = new Date().getFullYear()
 
 const primaryCta = computed(() => isSignedIn.value
@@ -1680,10 +1678,6 @@ const featureTones: Record<FeatureTone, { card: string, title: string, body: str
     glow: 'color-mix(in oklab, var(--ui-primary) 35%, transparent)'
   }
 }
-
-onMounted(() => {
-  isHydrated.value = true
-})
 
 function avatarFor(name: string, index: number) {
   return {
