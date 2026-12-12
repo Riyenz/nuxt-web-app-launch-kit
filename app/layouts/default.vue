@@ -2,11 +2,16 @@
   <div>
     <UHeader v-if="!isLanding">
       <template #left>
-        <NuxtLink to="/">
-          <UIcon
-            class="size-6"
-            name="hugeicons:building-03"
-          />
+        <NuxtLink
+          to="/"
+          class="flex items-center gap-2"
+        >
+          <img
+            src="/logo.svg"
+            alt=""
+            class="size-7"
+          >
+          <span class="text-lg font-semibold tracking-tight text-highlighted">{{ product.name }}</span>
         </NuxtLink>
       </template>
 
@@ -17,7 +22,7 @@
         "
       >
         <NuxtLink
-          v-for="item in navLinks"
+          v-for="item in siteNav"
           :key="item.label"
           :to="item.to"
           class="
@@ -64,7 +69,7 @@
     >
       <template #left>
         <p class="text-sm text-muted">
-          Nuxt Web App Launch Kit • © {{ new Date().getFullYear() }}
+          {{ product.name }} • © {{ new Date().getFullYear() }}
         </p>
       </template>
 
@@ -83,15 +88,9 @@
 </template>
 
 <script lang="ts" setup>
+import { product, siteNav } from '~/lib/showcase/landing'
+
 const { isLoaded, isSignedIn } = storeToRefs(useAuthStore())
 const route = useRoute()
 const isLanding = computed(() => route.path === '/')
-
-const navLinks = [
-  { label: 'Home', to: '/#home' },
-  { label: 'Features', to: '/#features' },
-  { label: 'Blog', to: '/#blog' },
-  { label: 'Pricing', to: '/#pricing' },
-  { label: 'Contact', to: '/#contact' }
-]
 </script>

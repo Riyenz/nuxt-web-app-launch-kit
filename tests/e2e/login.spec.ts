@@ -19,7 +19,8 @@ test.describe('authentication', () => {
   test('the landing page renders for a signed-out visitor', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('link', { name: 'LaunchKit' }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Stockroom', exact: true }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Start free trial' }).first()).toHaveAttribute('href', '/auth/sign-up')
   })
 
   test('a signed-out visit to the dashboard lands on sign-in', async ({ page }) => {

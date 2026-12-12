@@ -54,7 +54,7 @@
         <div
           class="
             absolute top-[10.75px] left-[132.75px] z-30 h-[37px] w-[124px]
-            rounded-full bg-inverted
+            rounded-full bg-black
           "
         >
           <span

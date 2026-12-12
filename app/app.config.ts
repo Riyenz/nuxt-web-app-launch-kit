@@ -56,6 +56,13 @@ export default defineAppConfig({
       slots: {
         base: 'rounded-full'
       },
+      variants: {
+        size: {
+          xl: {
+            base: 'h-12 px-7'
+          }
+        }
+      },
       compoundVariants: [
         { variant: 'link', class: 'p-0' }
       ]
