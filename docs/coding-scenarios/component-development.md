@@ -13,7 +13,7 @@ Every piece of UI is a Nuxt UI component, so the whole app looks the same and it
 
 Lint enforces these rules in `app/`. It rejects raw `<button>`, `<a>`, `<input>`, `<select>`, `<textarea>`, `<form>`, `<label>`, `<table>`, `<hr>`, `<progress>`, `<kbd>` and `<dialog>` elements, any `class`, `style`, `:class`, `:style` or `:ui` on a Nuxt UI component other than `UIcon`, and any file in `app/components/` outside `inspira/`. Files in `app/components/inspira/` may use native elements and classes, but the comment and Tailwind rules still apply there. The rules live in `eslint.config.mjs`.
 
-The app shell in `app/layouts/app.vue` shows the pattern: `UDashboardGroup` holds a `UDashboardSidebar` with `UNavigationMenu`s, and each page under `app/pages/app/` is a `UDashboardPanel` with its own `UDashboardNavbar`.
+The app shell in `app/layouts/app.vue` shows the pattern: `UDashboardGroup` holds a `UDashboardSidebar` with `UNavigationMenu`s and a `UDashboardPanel` whose `UDashboardNavbar` is the top bar. Each page under `app/pages/app/` fills the panel's body.
 
 ## Workflow
 
@@ -25,7 +25,7 @@ The app shell in `app/layouts/app.vue` shows the pattern: `UDashboardGroup` hold
 
 ## Example
 
-`app/pages/app/dashboard.vue` builds its stat cards from `UCard`, `UAvatar` and `UBadge`, and its toolbar from `UFieldGroup` and `UButton`.
+`app/pages/app/dashboard.vue` builds its panels from `UCard`, its order list from `UTable`, `UAvatar` and `UBadge`, and its Revenue/Orders switch from `UTabs`. The card variant `flush` and the switch's look are set once in `app/app.config.ts`.
 
 ## Fetching Data
 
