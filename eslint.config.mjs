@@ -41,9 +41,11 @@ const MODULE_STATE_RULE = {
   message: `Module-level reactive state is a hand-rolled store. ${PINIA}`
 }
 
+const INSPIRA_COMPONENTS = 'app/components/inspira/**'
+
 const CUSTOM_COMPONENT_RULE = {
   selector: 'Program',
-  message: 'Don\'t create custom components. Compose Nuxt UI components in the page or layout.'
+  message: 'Don\'t create custom components. Compose Nuxt UI components in the page or layout. Only Inspira UI copies may live in app/components/inspira/.'
 }
 
 const OPTIONS_STORE_RULE = {
@@ -97,6 +99,7 @@ export default withNuxt([
   },
   {
     files: ['app/**/*.vue'],
+    ignores: [INSPIRA_COMPONENTS],
     rules: {
       'vue/no-restricted-html-elements': ['error', ...NATIVE_ELEMENTS.map(restrictElement)],
       'vue/no-restricted-static-attribute': ['error', ...['class', 'style'].map(restrictStaticAttribute)],
@@ -119,8 +122,15 @@ export default withNuxt([
   },
   {
     files: ['app/components/**/*.vue'],
+    ignores: [INSPIRA_COMPONENTS],
     rules: {
       'no-restricted-syntax': ['error', CUSTOM_COMPONENT_RULE, ...STATE_RULES]
+    }
+  },
+  {
+    files: [`${INSPIRA_COMPONENTS}/*.vue`],
+    rules: {
+      'no-restricted-syntax': ['error', ...STATE_RULES]
     }
   },
   {
