@@ -1,49 +1,22 @@
 <script lang="ts" setup>
 import { cn } from '~/lib/utils'
 
-withDefaults(
-  defineProps<{
-    class?: string
-    reverse?: boolean
-    pauseOnHover?: boolean
-    vertical?: boolean
-    repeat?: number
-  }>(),
-  {
-    pauseOnHover: false,
-    vertical: false,
-    repeat: 4
-  }
-)
+defineProps<{ class?: string }>()
 </script>
 
 <template>
   <div
-    :class="
-      cn(
-        `
-          group flex gap-(--gap) overflow-hidden p-2 [--duration:40s]
-          [--gap:1rem]
-        `,
-        vertical ? 'flex-col' : 'flex-row',
-        $props.class
-      )
-    "
+    data-marquee
+    :class="cn(`
+      flex flex-row gap-(--gap) overflow-hidden p-2 [--duration:40s]
+      [--gap:1rem]
+    `, $props.class)"
   >
     <div
-      v-for="index in repeat"
+      v-for="index in 4"
       :key="index"
-      :data-marquee="vertical ? 'vertical' : 'horizontal'"
-      :style="{
-        animationDirection: reverse ? 'reverse' : 'normal'
-      }"
-      :class="
-        cn(
-          `flex shrink-0 justify-around gap-(--gap)`,
-          vertical ? 'flex-col' : 'flex-row',
-          pauseOnHover ? 'group-hover:[animation-play-state:paused]' : ''
-        )
-      "
+      data-marquee-track
+      class="flex shrink-0 flex-row justify-around gap-(--gap)"
     >
       <slot />
     </div>
@@ -51,13 +24,18 @@ withDefaults(
 </template>
 
 <style scoped>
-[data-marquee="horizontal"] {
+[data-marquee-track] {
   animation: marquee var(--duration) linear infinite;
-  animation-direction: reverse;
 }
 
-[data-marquee="vertical"] {
-  animation: marquee-vertical var(--duration) linear infinite;
+[data-marquee]:hover [data-marquee-track] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-marquee-track] {
+    animation: none;
+  }
 }
 
 @keyframes marquee {
@@ -66,15 +44,6 @@ withDefaults(
   }
   to {
     transform: translateX(calc(-100% - var(--gap)));
-  }
-}
-
-@keyframes marquee-vertical {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(calc(-100% - var(--gap)));
   }
 }
 </style>

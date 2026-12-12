@@ -70,9 +70,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-
-const props = withDefaults(defineProps<{ width?: number }>(), { width: 248 })
-
-const scale = computed(() => props.width / 433)
+const width = 248
+const scale = width / 433
 </script>

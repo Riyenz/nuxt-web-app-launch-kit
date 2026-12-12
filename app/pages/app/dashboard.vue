@@ -53,11 +53,9 @@
           :key="kpi.label"
           gradient-color="color-mix(in oklab, var(--ui-primary) 16%, transparent)"
           :gradient-size="220"
-          :gradient-opacity="1"
           class="
-            border-default bg-default p-4 text-default
+            rounded-xl border border-default bg-default p-4
             sm:p-5
-            dark:bg-default
           "
           slot-class="w-full"
         >
@@ -74,7 +72,7 @@
               :value="kpi.value"
               :decimal-places="kpi.decimalPlaces"
               :duration="700"
-              class="tracking-tight text-highlighted!"
+              class="tracking-tight"
             />
           </p>
           <div class="mt-3 flex items-center justify-between gap-3">
@@ -231,7 +229,12 @@
             Live activity
           </p>
           <span class="flex items-center gap-1.5 text-xs text-muted">
-            <span class="size-2 animate-live rounded-full bg-success" />
+            <span
+              class="
+                size-2 animate-live rounded-full bg-success
+                motion-reduce:animate-none
+              "
+            />
             Live
           </span>
         </div>
@@ -241,12 +244,12 @@
             mask-[linear-gradient(to_bottom,white_70%,transparent)] px-4 pt-2
           "
         >
-          <InspiraAnimatedList :delay="1100">
-            <InspiraNotification
-              v-for="item in liveEvents"
-              :key="item.name"
-              v-bind="item"
-            />
+          <InspiraAnimatedList
+            v-slot="{ item }"
+            :items="liveEvents"
+            :delay="1100"
+          >
+            <InspiraNotification v-bind="item" />
           </InspiraAnimatedList>
         </div>
       </UCard>

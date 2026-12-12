@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 <style scoped>
 [data-ripple-circle] {
-  animation: ripple-effect var(--duration, 2s) ease-in-out calc(var(--i, 0) * 0.2s) infinite;
+  animation: ripple-effect 2s ease-in-out infinite;
   border-width: 1px;
   top: 50%;
   left: 50%;
@@ -34,6 +34,12 @@ const props = withDefaults(defineProps<Props>(), {
   opacity: v-bind("props.opacity");
   transform: translate(-50%, -50%) scale(1);
   border-style: v-bind("props.borderStyle");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ripple-circle] {
+    animation: none;
+  }
 }
 
 @keyframes ripple-effect {

@@ -146,25 +146,7 @@
               sm:flex-row sm:items-center sm:justify-center
             "
           >
-            <InspiraShimmerButton
-              :to="primaryCta.to"
-              background="var(--ui-primary)"
-              shimmer-color="#ffffff"
-              shimmer-size="2px"
-              shimmer-duration="2.4s"
-              class="
-                h-12 w-full px-7 text-base font-medium text-white
-                sm:w-auto sm:min-w-44
-                dark:text-white
-              "
-            >
-              <span
-                class="
-                  pointer-events-none absolute inset-y-0 -left-1/2 w-1/3
-                  -skew-x-12 animate-sheen bg-white/30
-                  motion-reduce:animate-none
-                "
-              />
+            <InspiraShimmerButton :to="primaryCta.to">
               {{ primaryCta.label }}
             </InspiraShimmerButton>
             <div class="sm:min-w-44">
@@ -219,10 +201,7 @@
             circle-class="border-primary/25 bg-primary/5"
             class="top-24"
           />
-          <InspiraIphoneMockup
-            :width="248"
-            class="mx-auto drop-shadow-2xl"
-          >
+          <InspiraIphoneMockup class="mx-auto drop-shadow-2xl">
             <div
               class="
                 pointer-events-none relative flex h-full flex-col text-left
@@ -314,7 +293,6 @@
                     :decimal-places="0"
                     :value="48210"
                     :duration="900"
-                    class="text-white!"
                   />
                 </p>
                 <p class="mt-2 flex items-center gap-2 text-base">
@@ -625,7 +603,6 @@
                 :decimal-places="0"
                 :value="2950"
                 :duration="900"
-                class="text-highlighted!"
               /></span>
               <UBadge
                 label="+18%"
@@ -711,7 +688,6 @@
         Works with the places you already sell
       </p>
       <InspiraMarquee
-        pause-on-hover
         class="
           mt-4
           mask-[linear-gradient(to_right,transparent,white_15%,white_85%,transparent)]
@@ -777,8 +753,7 @@
           :key="feature.title"
           :gradient-color="featureTones[feature.tone].glow"
           :gradient-size="260"
-          :gradient-opacity="1"
-          class="rounded-3xl border-0 p-0"
+          class="rounded-3xl"
           :class="featureTones[feature.tone].card"
           slot-class="flex h-full w-full flex-col"
         >
@@ -882,7 +857,6 @@
                   :decimal-places="0"
                   :value="1920"
                   :duration="900"
-                  class="text-white!"
                 />.00
               </p>
               <div class="mt-6 flex items-start justify-between">
@@ -932,7 +906,6 @@
                 :curvature="-26"
                 :duration="3.5"
                 :beam-length="40"
-                easing="linear"
                 :path-width="3"
                 :path-opacity="0.22"
                 path-color="#ffffff"
@@ -1037,12 +1010,12 @@
               mask-[linear-gradient(to_bottom,white_80%,transparent)] px-4 pt-2
             "
           >
-            <InspiraAnimatedList :delay="1100">
-              <InspiraNotification
-                v-for="item in brandEvents"
-                :key="item.name"
-                v-bind="item"
-              />
+            <InspiraAnimatedList
+              v-slot="{ item }"
+              :items="brandEvents"
+              :delay="1100"
+            >
+              <InspiraNotification v-bind="item" />
             </InspiraAnimatedList>
           </div>
         </div>
@@ -1112,7 +1085,6 @@
                     :decimal-places="0"
                     :value="customer.amount"
                     :duration="900"
-                    class="text-highlighted!"
                   />
                 </span>
               </li>
@@ -1191,7 +1163,7 @@
             :radius="84"
             :duration="24"
             :delay="index * 8"
-            :path="index === 0"
+            :is-path-shown="index === 0"
             class="size-11"
           >
             <div
@@ -1213,7 +1185,7 @@
             :radius="150"
             :duration="32"
             :delay="index * 32 / 3"
-            :path="index === 0"
+            :is-path-shown="index === 0"
             direction="reverse"
             class="size-12"
           >
@@ -1392,11 +1364,9 @@
             :class="fit.isBest ? 'text-white' : 'text-highlighted'"
           >
             $<InspiraNumberTicker
-              :key="`${fit.plan.name}-${period}`"
               :decimal-places="0"
               :value="priceFor(fit.plan, period).perMonth"
               :duration="500"
-              :class="fit.isBest ? 'text-white!' : 'text-highlighted!'"
             /><span class="text-base font-normal opacity-70"> / month</span>
           </p>
           <p
@@ -1566,25 +1536,7 @@
               sm:flex-row sm:items-center sm:justify-center
             "
           >
-            <InspiraShimmerButton
-              :to="primaryCta.to"
-              background="var(--ui-primary)"
-              shimmer-color="#ffffff"
-              shimmer-size="2px"
-              shimmer-duration="2.4s"
-              class="
-                h-12 w-full px-7 text-base font-medium text-white
-                sm:w-auto sm:min-w-44
-                dark:text-white
-              "
-            >
-              <span
-                class="
-                  pointer-events-none absolute inset-y-0 -left-1/2 w-1/3
-                  -skew-x-12 animate-sheen bg-white/30
-                  motion-reduce:animate-none
-                "
-              />
+            <InspiraShimmerButton :to="primaryCta.to">
               {{ primaryCta.label }}
             </InspiraShimmerButton>
             <div class="sm:min-w-44">
@@ -1760,21 +1712,21 @@ const heroCursors = [
 
 const featureTones: Record<FeatureTone, { card: string, title: string, body: string, link: string, glow: string }> = {
   light: {
-    card: 'bg-primary-50 text-default dark:bg-primary-950/40',
+    card: 'bg-primary-50 dark:bg-primary-950/40',
     title: 'text-highlighted',
     body: 'text-toned',
     link: 'text-primary',
     glow: 'color-mix(in oklab, var(--ui-primary) 14%, transparent)'
   },
   mid: {
-    card: 'bg-primary-600 text-white dark:bg-primary-600',
+    card: 'bg-primary-600 text-white',
     title: 'text-white',
     body: 'text-primary-50',
     link: 'text-white',
     glow: 'rgb(255 255 255 / 0.16)'
   },
   deep: {
-    card: 'bg-primary-950 text-white dark:bg-primary-950 dark:ring-1 dark:ring-white/10',
+    card: 'bg-primary-950 text-white dark:ring-1 dark:ring-white/10',
     title: 'text-white',
     body: 'text-primary-100',
     link: 'text-primary-300',

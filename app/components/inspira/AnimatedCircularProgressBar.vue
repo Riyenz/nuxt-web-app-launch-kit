@@ -1,36 +1,22 @@
 <script setup lang="ts">
 import { cn } from '~/lib/utils'
-import { computed } from 'vue'
 
-interface Props {
-  max?: number
-  value?: number
-  min?: number
+const props = withDefaults(defineProps<{
+  value: number
   gaugePrimaryColor?: string
   gaugeSecondaryColor?: string
   class?: string
   circleStrokeWidth?: number
-  showPercentage?: boolean
-  duration?: number
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  max: 100,
-  min: 0,
-  value: 0,
+}>(), {
   gaugePrimaryColor: 'rgb(79 70 229)',
   gaugeSecondaryColor: 'rgba(0, 0, 0, 0.1)',
-  circleStrokeWidth: 10,
-  showPercentage: true,
-  duration: 1
+  circleStrokeWidth: 10
 })
 
 const circumference = 2 * Math.PI * 45
 const percentPx = circumference / 100
 
-const currentPercent = computed(() => ((props.value - props.min) / (props.max - props.min)) * 100)
-const percentageInPx = computed(() => `${percentPx}px`)
-const durationInSeconds = computed(() => `${props.duration}s`)
+const percentageInPx = `${percentPx}px`
 </script>
 
 <template>
@@ -45,7 +31,7 @@ const durationInSeconds = computed(() => `${props.duration}s`)
       viewBox="0 0 100 100"
     >
       <circle
-        v-if="currentPercent <= 90 && currentPercent >= 0"
+        v-if="value <= 90 && value >= 0"
         cx="50"
         cy="50"
         r="45"
@@ -69,11 +55,10 @@ const durationInSeconds = computed(() => `${props.duration}s`)
       />
     </svg>
     <span
-      v-if="showPercentage"
-      :data-current-value="currentPercent"
+      :data-current-value="value"
       class="absolute inset-0 m-auto size-fit"
     >
-      {{ currentPercent }}
+      {{ value }}
     </span>
   </div>
 </template>
@@ -92,11 +77,11 @@ const durationInSeconds = computed(() => `${props.duration}s`)
 
 [data-gauge="primary"] {
   stroke: v-bind(gaugePrimaryColor);
-  --stroke-percent: v-bind(currentPercent);
+  --stroke-percent: v-bind(value);
   stroke-dasharray: calc(var(--stroke-percent) * var(--percent-to-px)) var(--circumference);
   transition:
-    v-bind(durationInSeconds) ease,
-    stroke v-bind(durationInSeconds) ease;
+    1s ease,
+    stroke 1s ease;
   transition-property: stroke-dasharray, transform;
   transform: rotate(
     calc(-90deg + var(--gap-percent) * var(--offset-factor) * var(--percent-to-deg))
@@ -106,7 +91,7 @@ const durationInSeconds = computed(() => `${props.duration}s`)
 
 [data-gauge="secondary"] {
   stroke: v-bind(gaugeSecondaryColor);
-  --stroke-percent: 90 - v-bind(currentPercent);
+  --stroke-percent: 90 - v-bind(value);
   --offset-factor-secondary: calc(1 - var(--offset-factor));
   stroke-dasharray: calc(var(--stroke-percent) * var(--percent-to-px)) var(--circumference);
   transform: rotate(
@@ -116,7 +101,7 @@ const durationInSeconds = computed(() => `${props.duration}s`)
       )
     )
     scaleY(-1);
-  transition: all v-bind(durationInSeconds) ease;
+  transition: all 1s ease;
   transform-origin: calc(var(--circle-size) / 2) calc(var(--circle-size) / 2);
 }
 </style>

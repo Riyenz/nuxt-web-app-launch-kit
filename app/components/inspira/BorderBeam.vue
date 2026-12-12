@@ -1,50 +1,35 @@
 <script setup lang="ts">
-import { cn } from '~/lib/utils'
 import { computed } from 'vue'
 
-interface BorderBeamProps {
-  class?: string
+const props = withDefaults(defineProps<{
   size?: number
   duration?: number
   borderWidth?: number
-  anchor?: number
   colorFrom?: string
   colorTo?: string
-  delay?: number
-}
-
-const props = withDefaults(defineProps<BorderBeamProps>(), {
+}>(), {
   size: 200,
-  duration: 15000,
-  anchor: 90,
+  duration: 15,
   borderWidth: 1.5,
   colorFrom: '#ffaa40',
-  colorTo: '#9c40ff',
-  delay: 0
+  colorTo: '#9c40ff'
 })
 
 const durationInSeconds = computed(() => `${props.duration}s`)
-const delayInSeconds = computed(() => `${props.delay}s`)
 </script>
 
 <template>
   <div
     data-border-beam
-    :class="
-      cn(
-        `
-          pointer-events-none absolute inset-0 rounded-[inherit] mask-intersect!
-          [mask-clip:padding-box,border-box]!
-          [border:calc(var(--border-width)*1px)_solid_transparent]
-          [mask:linear-gradient(transparent,transparent),linear-gradient(white,white)]
-          after:absolute after:aspect-square after:w-[calc(var(--size)*1px)]
-          after:[animation-delay:var(--delay)]
-          after:[background:linear-gradient(to_left,var(--color-from),var(--color-to),transparent)]
-          after:[offset-anchor:calc(var(--anchor)*1%)_50%]
-          after:[offset-path:rect(0_auto_auto_0_round_calc(var(--size)*1px))]
-        `,
-        props.class
-      )
+    class="
+      pointer-events-none absolute inset-0 rounded-[inherit] mask-intersect!
+      [mask-clip:padding-box,border-box]!
+      [border:calc(var(--border-width)*1px)_solid_transparent]
+      [mask:linear-gradient(transparent,transparent),linear-gradient(white,white)]
+      after:absolute after:aspect-square after:w-[calc(var(--size)*1px)]
+      after:[background:linear-gradient(to_left,var(--color-from),var(--color-to),transparent)]
+      after:[offset-anchor:90%_50%]
+      after:[offset-path:rect(0_auto_auto_0_round_calc(var(--size)*1px))]
     "
   />
 </template>
@@ -53,15 +38,19 @@ const delayInSeconds = computed(() => `${props.delay}s`)
 [data-border-beam] {
   --size: v-bind(size);
   --duration: v-bind(durationInSeconds);
-  --anchor: v-bind(anchor);
   --border-width: v-bind(borderWidth);
   --color-from: v-bind(colorFrom);
   --color-to: v-bind(colorTo);
-  --delay: v-bind(delayInSeconds);
 }
 
 [data-border-beam]::after {
   animation: border-beam-anim var(--duration) infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-border-beam]::after {
+    animation: none;
+  }
 }
 
 @keyframes border-beam-anim {

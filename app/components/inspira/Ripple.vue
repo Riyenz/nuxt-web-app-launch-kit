@@ -7,7 +7,6 @@ interface Props {
   spaceBetweenCircle?: number
   circleOpacityDowngradeRatio?: number
   circleClass?: string
-  waveSpeed?: number
   numberOfCircles?: number
 }
 
@@ -15,10 +14,11 @@ withDefaults(defineProps<Props>(), {
   baseCircleSize: 210,
   baseCircleOpacity: 0.24,
   circleOpacityDowngradeRatio: 0.03,
-  waveSpeed: 80,
   spaceBetweenCircle: 70,
   numberOfCircles: 7
 })
+
+const WAVE_DELAY_MS = 80
 </script>
 
 <template>
@@ -28,7 +28,7 @@ withDefaults(defineProps<Props>(), {
       :key="index"
       :opacity="baseCircleOpacity - index * circleOpacityDowngradeRatio"
       :size="baseCircleSize + index * spaceBetweenCircle"
-      :animation-delay="index * waveSpeed"
+      :animation-delay="index * WAVE_DELAY_MS"
       :border-style="index === numberOfCircles - 1 ? 'dashed' : 'solid'"
       :class="circleClass"
     />

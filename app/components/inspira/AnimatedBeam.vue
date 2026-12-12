@@ -1,74 +1,42 @@
 <script lang="ts" setup>
-import { cn } from '~/lib/utils'
+import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-interface AnimatedBeamProps {
-  class?: string
+const props = withDefaults(defineProps<{
   containerRef: HTMLElement
   fromRef: HTMLElement
   toRef: HTMLElement
   curvature?: number
-  reverse?: boolean
   pathColor?: string
   pathWidth?: number
   pathOpacity?: number
   gradientStartColor?: string
   gradientStopColor?: string
-  delay?: number
   duration?: number
-  startXOffset?: number
-  startYOffset?: number
-  endXOffset?: number
-  endYOffset?: number
   beamLength?: number
-  easing?: 'spline' | 'linear'
-}
-
-const props = withDefaults(defineProps<AnimatedBeamProps>(), {
+}>(), {
   curvature: 0,
-  reverse: false,
-  duration: Math.random() * 3 + 4,
-  delay: 0,
+  duration: 5,
   pathColor: 'gray',
   pathWidth: 2,
   pathOpacity: 0.2,
   gradientStartColor: '#FFAA40',
   gradientStopColor: '#9C40FF',
-  startXOffset: 0,
-  startYOffset: 0,
-  endXOffset: 0,
-  endYOffset: 0,
-  beamLength: 10,
-  easing: 'spline'
+  beamLength: 10
 })
 
 const id = `beam-${Math.random().toString(36).substring(2, 10)}`
+const motion = usePreferredReducedMotion()
 const isVertical = ref(false)
-const isRightToLeft = ref(false)
-const isBottomToTop = ref(false)
-
-const x1 = computed(() => {
-  const direction = props.reverse ? !isRightToLeft.value : isRightToLeft.value
-  return direction ? `${100 - props.beamLength}%; ${-props.beamLength}%;` : `${props.beamLength}%; ${100 + props.beamLength}%;`
-})
-const x2 = computed(() => {
-  const direction = props.reverse ? !isRightToLeft.value : isRightToLeft.value
-  return direction ? '100%; 0%;' : '0%; 100%;'
-})
-const y1 = computed(() => {
-  const direction = props.reverse ? !isBottomToTop.value : isBottomToTop.value
-  return direction ? `${100 - props.beamLength}%; ${-props.beamLength}%;` : `${props.beamLength}%; ${100 + props.beamLength}%;`
-})
-const y2 = computed(() => {
-  const direction = props.reverse ? !isBottomToTop.value : isBottomToTop.value
-  return direction ? '100%; 0%;' : '0%; 100%;'
-})
-
+const isBackward = ref(false)
 const pathD = ref('')
-const svgDimensions = ref<{ width: number, height: number }>({
-  width: 0,
-  height: 0
-})
+const svgDimensions = ref({ width: 0, height: 0 })
+
+const axis = computed(() => (isVertical.value ? 'y' : 'x'))
+const startValues = computed(() => isBackward.value
+  ? `${100 - props.beamLength}%; ${-props.beamLength}%;`
+  : `${props.beamLength}%; ${100 + props.beamLength}%;`)
+const endValues = computed(() => (isBackward.value ? '100%; 0%;' : '0%; 100%;'))
 
 let resizeObserver: ResizeObserver | undefined
 
@@ -77,35 +45,28 @@ onMounted(() => {
   resizeObserver.observe(props.containerRef)
 })
 
-function updatePath() {
-  if (props.containerRef && props.fromRef && props.toRef) {
-    const containerRect = props.containerRef.getBoundingClientRect()
-    const rectA = props.fromRef.getBoundingClientRect()
-    const rectB = props.toRef.getBoundingClientRect()
-
-    const svgWidth = containerRect.width
-    const svgHeight = containerRect.height
-    svgDimensions.value = { width: svgWidth, height: svgHeight }
-
-    const startX = rectA.left - containerRect.left + rectA.width / 2 + (props.startXOffset ?? 0)
-    const startY = rectA.top - containerRect.top + rectA.height / 2 + (props.startYOffset ?? 0)
-    const endX = rectB.left - containerRect.left + rectB.width / 2 + (props.endXOffset ?? 0)
-    const endY = rectB.top - containerRect.top + rectB.height / 2 + (props.endYOffset ?? 0)
-
-    isVertical.value = Math.abs(endY - startY) > Math.abs(endX - startX)
-
-    isRightToLeft.value = endX < startX
-    isBottomToTop.value = endY < startY
-
-    const controlY = startY - (props.curvature ?? 0)
-    const d = `M ${startX},${startY} Q ${(startX + endX) / 2},${controlY} ${endX},${endY}`
-    pathD.value = d
-  }
-}
-
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
 })
+
+function updatePath() {
+  const containerRect = props.containerRef.getBoundingClientRect()
+  const rectA = props.fromRef.getBoundingClientRect()
+  const rectB = props.toRef.getBoundingClientRect()
+
+  svgDimensions.value = { width: containerRect.width, height: containerRect.height }
+
+  const startX = rectA.left - containerRect.left + rectA.width / 2
+  const startY = rectA.top - containerRect.top + rectA.height / 2
+  const endX = rectB.left - containerRect.left + rectB.width / 2
+  const endY = rectB.top - containerRect.top + rectB.height / 2
+
+  isVertical.value = Math.abs(endY - startY) > Math.abs(endX - startX)
+  isBackward.value = isVertical.value ? endY < startY : endX < startX
+
+  const controlY = startY - props.curvature
+  pathD.value = `M ${startX},${startY} Q ${(startX + endX) / 2},${controlY} ${endX},${endY}`
+}
 </script>
 
 <template>
@@ -115,9 +76,7 @@ onBeforeUnmount(() => {
     :height="svgDimensions.height"
     xmlns="http://www.w3.org/2000/svg"
     :viewBox="`0 0 ${svgDimensions.width} ${svgDimensions.height}`"
-    :class="cn(`
-      pointer-events-none absolute top-0 left-0 transform-gpu stroke-2
-    `, props.class)"
+    class="pointer-events-none absolute top-0 left-0 transform-gpu stroke-2"
   >
     <path
       :d="pathD"
@@ -156,46 +115,26 @@ onBeforeUnmount(() => {
           :style="{ stopColor: gradientStopColor }"
           stop-opacity="0"
         />
-        <animate
-          v-if="!isVertical"
-          attributeName="x1"
-          :values="x1"
-          :dur="`${duration}s`"
-          keyTimes="0; 1"
-          :keySplines="easing === 'spline' ? '0.16 1 0.3 1' : undefined"
-          :calcMode="easing"
-          repeatCount="indefinite"
-        />
-        <animate
-          v-if="!isVertical"
-          attributeName="x2"
-          :values="x2"
-          :dur="`${duration}s`"
-          keyTimes="0; 1"
-          :keySplines="easing === 'spline' ? '0.16 1 0.3 1' : undefined"
-          :calcMode="easing"
-          repeatCount="indefinite"
-        />
-        <animate
-          v-if="isVertical"
-          attributeName="y1"
-          :values="y1"
-          :dur="`${duration}s`"
-          keyTimes="0; 1"
-          :keySplines="easing === 'spline' ? '0.16 1 0.3 1' : undefined"
-          :calcMode="easing"
-          repeatCount="indefinite"
-        />
-        <animate
-          v-if="isVertical"
-          attributeName="y2"
-          :values="y2"
-          :dur="`${duration}s`"
-          keyTimes="0; 1"
-          :keySplines="easing === 'spline' ? '0.16 1 0.3 1' : undefined"
-          :calcMode="easing"
-          repeatCount="indefinite"
-        />
+        <template v-if="motion !== 'reduce'">
+          <animate
+            :key="`${axis}1`"
+            :attributeName="`${axis}1`"
+            :values="startValues"
+            :dur="`${duration}s`"
+            keyTimes="0; 1"
+            calcMode="linear"
+            repeatCount="indefinite"
+          />
+          <animate
+            :key="`${axis}2`"
+            :attributeName="`${axis}2`"
+            :values="endValues"
+            :dur="`${duration}s`"
+            keyTimes="0; 1"
+            calcMode="linear"
+            repeatCount="indefinite"
+          />
+        </template>
       </linearGradient>
     </defs>
   </svg>

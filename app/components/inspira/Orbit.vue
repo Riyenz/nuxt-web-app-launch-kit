@@ -1,22 +1,20 @@
 <script lang="ts" setup>
-import { cn } from '~/lib/utils'
 import { computed } from 'vue'
+import { cn } from '~/lib/utils'
 
-interface Props {
+const props = withDefaults(defineProps<{
   class?: string
   direction?: 'normal' | 'reverse'
   duration?: number
   delay?: number
   radius?: number
-  path?: boolean
-}
-
-const props = withDefaults(defineProps<Props>(), {
+  isPathShown?: boolean
+}>(), {
   direction: 'normal',
   duration: 20,
   delay: 10,
   radius: 50,
-  path: false
+  isPathShown: false
 })
 
 const negativeDelay = computed(() => -props.delay)
@@ -24,7 +22,7 @@ const negativeDelay = computed(() => -props.delay)
 
 <template>
   <svg
-    v-if="path"
+    v-if="isPathShown"
     class="pointer-events-none absolute inset-0 size-full"
   >
     <circle
@@ -57,5 +55,11 @@ const negativeDelay = computed(() => -props.delay)
   animation: orbit calc(v-bind(duration) * 1s) linear infinite;
   animation-delay: calc(v-bind(negativeDelay) * 1s);
   animation-direction: v-bind(direction);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-orbit] {
+    animation-play-state: paused;
+  }
 }
 </style>

@@ -1,48 +1,19 @@
 <script lang="ts" setup>
-import { cn } from '~/lib/utils'
-
-interface ShimmerButtonProps {
-  shimmerColor?: string
-  shimmerSize?: string
-  borderRadius?: string
-  shimmerDuration?: string
-  background?: string
-  class?: string
-  to: string
-}
-
-withDefaults(defineProps<ShimmerButtonProps>(), {
-  shimmerColor: '#ffffff',
-  shimmerSize: '0.05em',
-  shimmerDuration: '3s',
-  borderRadius: '100px',
-  background: 'rgba(0, 0, 0, 1)'
-})
+defineProps<{ to: string }>()
 </script>
 
 <template>
   <NuxtLink
     :to="to"
-    :style="{
-      '--spread': '90deg',
-      '--shimmer-color': shimmerColor,
-      '--radius': borderRadius,
-      '--speed': shimmerDuration,
-      '--cut': shimmerSize,
-      '--bg': background
-    }"
-    :class="
-      cn(
-        `
-          group relative z-0 flex transform-gpu cursor-pointer items-center
-          justify-center overflow-hidden rounded-(--radius) border
-          border-white/10 px-6 py-3 whitespace-nowrap text-white
-          transition-transform duration-300 ease-in-out [background:var(--bg)]
-          active:translate-y-px
-          dark:text-black
-        `,
-        $props.class
-      )
+    data-shimmer-button
+    class="
+      group relative z-0 flex h-12 w-full transform-gpu cursor-pointer
+      items-center justify-center overflow-hidden rounded-(--radius) border
+      border-white/10 px-7 py-3 text-base font-medium whitespace-nowrap
+      text-white transition-transform duration-300 ease-in-out
+      [background:var(--bg)]
+      active:translate-y-px
+      sm:w-auto sm:min-w-44
     "
   >
     <div
@@ -61,6 +32,13 @@ withDefaults(defineProps<ShimmerButtonProps>(), {
         />
       </div>
     </div>
+    <span
+      class="
+        pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12
+        animate-sheen bg-white/30
+        motion-reduce:animate-none
+      "
+    />
     <slot />
 
     <div
@@ -82,6 +60,15 @@ withDefaults(defineProps<ShimmerButtonProps>(), {
 </template>
 
 <style scoped>
+[data-shimmer-button] {
+  --spread: 90deg;
+  --shimmer-color: #ffffff;
+  --radius: 100px;
+  --speed: 2.4s;
+  --cut: 2px;
+  --bg: var(--ui-primary);
+}
+
 @keyframes shimmer-btn-shimmer-slide {
   to {
     transform: translate(calc(100cqw - 100%), 0);
@@ -111,5 +98,12 @@ withDefaults(defineProps<ShimmerButtonProps>(), {
 
 [data-shimmer-spin] {
   animation: shimmer-btn-spin-around calc(var(--speed) * 2) infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-shimmer-slide],
+  [data-shimmer-spin] {
+    animation: none;
+  }
 }
 </style>

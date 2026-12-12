@@ -1,73 +1,57 @@
-<script lang="ts" setup>
-import { cn } from '~/lib/utils'
+<script lang="ts" setup generic="T">
+import { usePreferredReducedMotion } from '@vueuse/core'
 import { Motion } from 'motion-v'
-import type { VNode } from 'vue'
-import { computed, onBeforeUnmount, onMounted, ref, useSlots } from 'vue'
+import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
 
-interface Props {
-  class?: string
+const props = withDefaults(defineProps<{
+  items: readonly T[]
   delay?: number
-}
-
-const props = withDefaults(defineProps<Props>(), {
+}>(), {
   delay: 1000
 })
 
-const slots = useSlots()
-const displayedItems = ref<{ node: VNode, id: string }[]>([])
-const nextIndex = ref(0)
-let isLooping = true
+defineSlots<{ default(props: { item: T }): unknown }>()
 
-onMounted(startLoop)
-onBeforeUnmount(() => {
-  isLooping = false
+const motion = usePreferredReducedMotion()
+const isReduced = computed(() => motion.value === 'reduce')
+const shown = shallowRef<{ item: T, key: number }[]>([])
+let shownCount = 0
+let timer: ReturnType<typeof setInterval> | undefined
+
+function showNext() {
+  const item = props.items[shownCount % props.items.length]!
+  const kept = shown.value.length < props.items.length ? shown.value : shown.value.slice(1)
+  shown.value = [...kept, { item, key: shownCount }]
+  shownCount += 1
+}
+
+onMounted(() => {
+  if (isReduced.value) {
+    shown.value = props.items.map((item, key) => ({ item, key })).reverse()
+    return
+  }
+  showNext()
+  timer = setInterval(showNext, props.delay)
 })
 
-async function startLoop() {
-  const [fragment] = slots.default?.() ?? []
-  const notifications = Array.isArray(fragment?.children) ? fragment.children as VNode[] : []
-  if (!notifications.length) return
-
-  while (isLooping && displayedItems.value.length < notifications.length) {
-    displayedItems.value.push({
-      node: notifications[nextIndex.value]!,
-      id: `${nextIndex.value}-${Date.now()}`
-    })
-    nextIndex.value = (nextIndex.value + 1) % notifications.length
-    await wait(props.delay)
-  }
-
-  while (isLooping) {
-    displayedItems.value.shift()
-    displayedItems.value.push({
-      node: notifications[nextIndex.value]!,
-      id: `${nextIndex.value}-${Date.now()}`
-    })
-    nextIndex.value = (nextIndex.value + 1) % notifications.length
-    await wait(props.delay)
-  }
-}
-
-const itemsToShow = computed(() => displayedItems.value)
-
-async function wait(ms: number) {
-  return new Promise(resolve => setTimeout(resolve, ms))
-}
+onBeforeUnmount(() => {
+  clearInterval(timer)
+})
 </script>
 
 <template>
-  <div :class="cn(`flex flex-col items-center gap-4`, props.class)">
-    <transition-group
+  <div class="flex flex-col items-center gap-4">
+    <TransitionGroup
       name="list"
       tag="div"
       class="flex flex-col-reverse items-center gap-3"
       move-class="move"
     >
       <Motion
-        v-for="data in itemsToShow"
-        :key="data.id"
+        v-for="entry in shown"
+        :key="entry.key"
         as="div"
-        :initial="{ scale: 0, opacity: 0 }"
+        :initial="isReduced ? false : { scale: 0, opacity: 0 }"
         :animate="{
           scale: 1,
           opacity: 1,
@@ -85,9 +69,9 @@ async function wait(ms: number) {
         }"
         class="mx-auto w-full"
       >
-        <component :is="data.node" />
+        <slot :item="entry.item" />
       </Motion>
-    </transition-group>
+    </TransitionGroup>
   </div>
 </template>
 
