@@ -146,10 +146,7 @@ export default defineAppConfig({
         list: 'rounded-full bg-muted ring ring-default',
         indicator: 'rounded-full',
         trigger: 'rounded-full data-[state=inactive]:text-toned'
-      },
-      compoundVariants: [
-        { color: 'primary', variant: 'pill', class: { trigger: 'data-[state=active]:text-white' } }
-      ]
+      }
     }
   }
 })

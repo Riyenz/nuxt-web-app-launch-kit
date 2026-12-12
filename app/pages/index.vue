@@ -68,20 +68,13 @@
             </NuxtLink>
           </nav>
           <div class="flex items-center gap-2">
-            <div
+            <UButton
               v-if="!isSignedIn"
-              class="
-                hidden
-                sm:block
-              "
-            >
-              <UButton
-                to="/auth/sign-in"
-                label="Sign in"
-                color="neutral"
-                variant="ghost"
-              />
-            </div>
+              to="/auth/sign-in"
+              label="Sign in"
+              color="neutral"
+              variant="ghost"
+            />
             <UButton
               :to="isSignedIn ? '/app/dashboard' : '/auth/sign-up'"
               :label="isSignedIn ? 'Dashboard' : 'Get started'"
@@ -134,7 +127,7 @@
               sm:text-lg
             "
           >
-            {{ product.name }} puts the orders, stock and payouts of your online shop in one calm dashboard, so you always know what needs you today.
+            {{ product.pitch }}
           </p>
           <div
             class="
@@ -549,7 +542,6 @@
               pointer-events-none mx-auto h-auto w-full max-w-5xl
               drop-shadow-2xl select-none
             "
-            inert
           >
             <UColorModeImage
               light="/landing/dashboard-light.png"
@@ -922,6 +914,7 @@
                 hover:underline
               "
               :class="featureTones[feature.tone].link"
+              :aria-label="feature.linkLabel"
             >
               Learn more
               <UIcon

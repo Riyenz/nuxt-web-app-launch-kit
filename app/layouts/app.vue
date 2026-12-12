@@ -132,7 +132,7 @@
                 icon="hugeicons:notification-03"
                 color="neutral"
                 variant="ghost"
-                aria-label="Notifications"
+                :aria-label="notificationsLabel"
                 @click="isNotificationsOpen = true"
               />
             </UChip>
@@ -206,6 +206,7 @@ const { isCollapsed } = storeToRefs(useSidebarStore())
 const notificationsStore = useNotificationsStore()
 const { items: notifications, unreadCount } = storeToRefs(notificationsStore)
 const isNotificationsOpen = ref(false)
+const notificationsLabel = computed(() => (unreadCount.value > 0 ? `Notifications, ${unreadCount.value} unread` : 'Notifications'))
 
 const displayName = computed(() => user.value?.name || user.value?.email || 'Account')
 const planUsagePercent = percentOf(planUsage.ordersUsed, planUsage.orderLimit)

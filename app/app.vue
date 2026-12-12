@@ -7,8 +7,10 @@
 </template>
 
 <script lang="ts" setup>
-const title = 'Nuxt Web App Launch Kit'
-const description = 'A production-ready web app launch kit powered by Nuxt UI. Build beautiful, accessible, and performant applications in minutes, not hours.'
+import { product } from '~/lib/showcase/landing'
+
+const title = product.name
+const description = product.pitch
 
 useHead({
   meta: [

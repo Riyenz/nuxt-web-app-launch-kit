@@ -66,7 +66,7 @@ defineProps<{ to: string }>()
   --radius: 100px;
   --speed: 2.4s;
   --cut: 2px;
-  --bg: var(--ui-primary);
+  --bg: var(--ui-color-primary-600);
 }
 
 @keyframes shimmer-btn-shimmer-slide {

@@ -8,7 +8,7 @@ export type LinkItem = { label: string, to: string }
 
 export type Channel = { name: string, icon: string }
 
-export type Feature = { visual: 'orders' | 'stock' | 'payout', tone: FeatureTone, title: string, description: string, to: string }
+export type Feature = { visual: 'orders' | 'stock' | 'payout', tone: FeatureTone, title: string, description: string, to: string, linkLabel: string }
 
 export type FeatureRow = {
   id: string
@@ -19,7 +19,12 @@ export type FeatureRow = {
   items: { label: string, icon: string, content: string, value: string }[]
 }
 
-export const product = { name: 'Stockroom', tagline: 'The calm dashboard for small online shops.', shopCount: 2400 }
+export const product = {
+  name: 'Stockroom',
+  tagline: 'The calm dashboard for small online shops.',
+  pitch: 'Stockroom puts the orders, stock and payouts of your online shop in one calm dashboard, so you always know what needs you today.',
+  shopCount: 2400
+}
 
 export const siteNav: readonly LinkItem[] = [
   { label: 'Home', to: '/#home' },
@@ -32,9 +37,9 @@ export const siteNav: readonly LinkItem[] = [
 export const channels: readonly Channel[] = Object.entries(channelIcons).map(([name, icon]) => ({ name, icon }))
 
 export const features: readonly Feature[] = [
-  { visual: 'orders', tone: 'light', title: 'Orders in one place', description: 'Every order from your store, Instagram and markets lands in one list, ready to pack.', to: '/#orders' },
-  { visual: 'stock', tone: 'mid', title: 'Stock that warns you', description: 'Get told before a best seller runs out, with how many days of stock are left.', to: '/#channels' },
-  { visual: 'payout', tone: 'deep', title: 'Payouts you can follow', description: 'See what you earned, what is on its way to your bank and when it arrives.', to: '/#pricing' }
+  { visual: 'orders', tone: 'light', title: 'Orders in one place', description: 'Every order from your store, Instagram and markets lands in one list, ready to pack.', to: '/#orders', linkLabel: 'Learn more about the live order feed' },
+  { visual: 'stock', tone: 'mid', title: 'Stock that warns you', description: 'Get told before a best seller runs out, with how many days of stock are left.', to: '/#channels', linkLabel: 'Learn more about stock across your sales channels' },
+  { visual: 'payout', tone: 'deep', title: 'Payouts you can follow', description: 'See what you earned, what is on its way to your bank and when it arrives.', to: '/#pricing', linkLabel: 'Learn more about payout tracking in the plans' }
 ]
 
 export const featureRows: readonly FeatureRow[] = [
