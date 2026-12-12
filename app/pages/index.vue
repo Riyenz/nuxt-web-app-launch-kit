@@ -109,37 +109,33 @@
             </span>
             <span><span class="font-medium text-highlighted">{{ product.shopCount }}</span> run on {{ product.name }}</span>
           </div>
-          <InspiraBlurReveal
-            :delay="0.15"
-            :duration="0.7"
-            blur="10px"
-            :y-offset="12"
+          <h1
+            class="
+              mt-6 animate-reveal text-4xl/tight font-semibold tracking-tight
+              text-highlighted
+              motion-reduce:animate-none
+              sm:text-6xl/[1.1]
+            "
           >
-            <h1
+            Keep your <span class="text-primary">orders</span> on track,
+            <br
               class="
-                mt-6 text-4xl/tight font-semibold tracking-tight
-                text-highlighted
-                sm:text-6xl/[1.1]
+                hidden
+                sm:block
               "
             >
-              Keep your <span class="text-primary">orders</span> on track,
-              <br
-                class="
-                  hidden
-                  sm:block
-                "
-              >
-              one click at a time
-            </h1>
-            <p
-              class="
-                mx-auto mt-5 max-w-xl text-muted
-                sm:text-lg
-              "
-            >
-              {{ product.name }} puts the orders, stock and payouts of your online shop in one calm dashboard, so you always know what needs you today.
-            </p>
-          </InspiraBlurReveal>
+            one click at a time
+          </h1>
+          <p
+            class="
+              mx-auto mt-5 max-w-xl animate-reveal text-muted
+              [animation-delay:150ms]
+              motion-reduce:animate-none
+              sm:text-lg
+            "
+          >
+            {{ product.name }} puts the orders, stock and payouts of your online shop in one calm dashboard, so you always know what needs you today.
+          </p>
           <div
             class="
               mt-8 flex flex-col gap-3
