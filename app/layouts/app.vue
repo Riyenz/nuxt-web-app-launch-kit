@@ -196,6 +196,7 @@
 <script lang="ts" setup>
 import type { DropdownMenuItem, NavigationMenuItem } from '@nuxt/ui'
 import { planUsage, shop } from '~/lib/showcase/dashboard'
+import { count, percentOf } from '~/lib/showcase/format'
 
 const route = useRoute()
 const toast = useToast()
@@ -207,9 +208,8 @@ const { items: notifications, unreadCount } = storeToRefs(notificationsStore)
 const isNotificationsOpen = ref(false)
 
 const displayName = computed(() => user.value?.name || user.value?.email || 'Account')
-const planUsagePercent = Math.round((planUsage.ordersUsed / planUsage.orderLimit) * 100)
-const planUsageLabel = `${planUsage.ordersUsed.toLocaleString('en-US')} / ${planUsage.orderLimit.toLocaleString('en-US')} orders`
-const newOrders = 46
+const planUsagePercent = percentOf(planUsage.ordersUsed, planUsage.orderLimit)
+const planUsageLabel = `${count(planUsage.ordersUsed)} / ${count(planUsage.orderLimit)} orders`
 
 watch(isSignedIn, (isNowSignedIn) => {
   if (!isNowSignedIn) {
@@ -232,9 +232,9 @@ function storeItems(isRail: boolean): NavigationMenuItem[] {
     {
       label: 'Orders',
       icon: 'hugeicons:package',
-      badge: isRail ? undefined : newOrders,
+      badge: isRail ? undefined : shop.newOrders,
       chip: isRail ? { color: 'primary' } : undefined,
-      tooltip: { text: `Orders · ${newOrders} new` }
+      tooltip: { text: `Orders · ${shop.newOrders} new` }
     },
     { label: 'Products', icon: 'hugeicons:tag-01' },
     { label: 'Customers', icon: 'hugeicons:user-group' },

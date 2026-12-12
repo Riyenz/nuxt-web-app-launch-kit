@@ -2,7 +2,8 @@ export type Point = { x: number, y: number }
 
 export type PlotArea = { width: number, height: number, inset: number }
 
-export type Bar = {
+export type Bar<T> = {
+  item: T
   leftPercent: number
   widthPercent: number
   centerPercent: number
@@ -46,19 +47,28 @@ export function smoothAreaPath(values: readonly number[], area: PlotArea): { lin
   return { line, area: `${line} L${end.x},${area.height} L${first.x},${area.height} Z`, end }
 }
 
-export function barLayout(values: readonly number[], { gapPercent, headroom }: { gapPercent: number, headroom: number }): Bar[] {
-  const ceiling = Math.max(...values) * headroom
-  const widthPercent = (100 - gapPercent * (values.length - 1)) / values.length
-  const peak = values.indexOf(Math.max(...values))
+export function barLayout<T>(
+  items: readonly T[],
+  valueOf: (item: T) => number,
+  { gapPercent, headroom }: { gapPercent: number, headroom: number }
+): { bars: Bar<T>[], peak: Bar<T> } {
+  const values = items.map(valueOf)
+  const highest = Math.max(...values)
+  const ceiling = highest * headroom
+  const widthPercent = (100 - gapPercent * (items.length - 1)) / items.length
+  const peakIndex = values.indexOf(highest)
 
-  return values.map((value, index) => {
+  const bars = items.map((item, index) => {
     const leftPercent = index * (widthPercent + gapPercent)
     return {
+      item,
       leftPercent: round(leftPercent),
       widthPercent: round(widthPercent),
       centerPercent: round(leftPercent + widthPercent / 2),
-      topPercent: round(100 - (value / ceiling) * 100),
-      isPeak: index === peak
+      topPercent: round(100 - (valueOf(item) / ceiling) * 100),
+      isPeak: index === peakIndex
     }
   })
+
+  return { bars, peak: bars.reduce((peak, bar) => (bar.isPeak ? bar : peak)) }
 }

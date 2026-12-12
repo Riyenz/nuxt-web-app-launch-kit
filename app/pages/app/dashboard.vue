@@ -49,7 +49,7 @@
         "
       >
         <InspiraCardSpotlight
-          v-for="kpi in kpis"
+          v-for="kpi in kpiCards"
           :key="kpi.label"
           gradient-color="color-mix(in oklab, var(--ui-primary) 16%, transparent)"
           :gradient-size="220"
@@ -107,7 +107,7 @@
               {{ dailyMetrics[metric].title }}
             </p>
             <p class="text-sm text-muted">
-              Best day: {{ peakDay.label }}, {{ dailyMetrics[metric].format(peakDay[metric]) }}
+              Best day: {{ chart.peak.item.label }}, {{ dailyMetrics[metric].format(chart.peak.item[metric]) }}
             </p>
           </div>
           <UTabs
@@ -123,8 +123,8 @@
             aria-hidden="true"
           >
             <rect
-              v-for="(bar, index) in bars"
-              :key="dailySales[index]!.label"
+              v-for="bar in chart.bars"
+              :key="bar.item.label"
               :x="`${bar.leftPercent}%`"
               :y="`${bar.topPercent}%`"
               :width="`${bar.widthPercent}%`"
@@ -138,24 +138,23 @@
             />
           </svg>
           <div
-            v-if="peakBar"
             class="
               absolute mb-2 -translate-x-1/2 rounded-md bg-inverted px-2 py-1
               text-xs whitespace-nowrap text-inverted
             "
-            :style="{ left: `${peakBar.centerPercent}%`, bottom: `${100 - peakBar.topPercent}%` }"
+            :style="{ left: `${chart.peak.centerPercent}%`, bottom: `${100 - chart.peak.topPercent}%` }"
           >
-            {{ peakDay.label }} · {{ dailyMetrics[metric].format(peakDay[metric]) }}
+            {{ chart.peak.item.label }} · {{ dailyMetrics[metric].format(chart.peak.item[metric]) }}
           </div>
         </div>
         <div class="relative mt-2 h-4 text-xs text-muted">
           <span
-            v-for="(bar, index) in bars"
+            v-for="(bar, index) in chart.bars"
             v-show="index % 2 === 0"
-            :key="dailySales[index]!.label"
+            :key="bar.item.label"
             class="absolute -translate-x-1/2"
             :style="{ left: `${bar.centerPercent}%` }"
-          >{{ dailySales[index]!.day }}</span>
+          >{{ bar.item.day }}</span>
         </div>
       </UCard>
 
@@ -246,7 +245,7 @@
         >
           <InspiraAnimatedList
             v-slot="{ item }"
-            :items="liveEvents"
+            :items="liveFeed"
             :delay="1100"
           >
             <InspiraNotification v-bind="item" />
@@ -296,7 +295,8 @@
 <script lang="ts" setup>
 import type { TableColumn } from '@nuxt/ui'
 import { barLayout, linePath } from '~/lib/showcase/chart'
-import { dailyMetrics, dailySales, greetingFor, kpis, liveEvents, monthlyGoal, orderStatusColor, orders, shop, tasks } from '~/lib/showcase/dashboard'
+import { activityFeed, dailyMetrics, dailySales, greetingFor, kpis, liveEventColors, monthlyGoal, orderStatusColor, orders, shop, tasks } from '~/lib/showcase/dashboard'
+import { percent, percentOf, usd } from '~/lib/showcase/format'
 import type { DailyMetric, Order } from '~/lib/showcase/dashboard'
 
 definePageMeta({
@@ -310,21 +310,20 @@ const metric = ref<DailyMetric>('revenue')
 
 const greeting = greetingFor(new Date().getHours())
 const firstName = computed(() => user.value?.name.split(' ')[0] || 'there')
-const goalPercent = Math.round((monthlyGoal.earned / monthlyGoal.target) * 100)
-const goalNote = `$${monthlyGoal.earned.toLocaleString('en-US')} of $${monthlyGoal.target.toLocaleString('en-US')}. ${monthlyGoal.paceNote}`
+const goalPercent = percentOf(monthlyGoal.earned, monthlyGoal.target)
+const goalNote = `${usd(monthlyGoal.earned)} of ${usd(monthlyGoal.target)}. ${monthlyGoal.paceNote}`
+const liveFeed = activityFeed(liveEventColors)
+const kpiCards = Object.values(kpis).map(kpi => ({ ...kpi, isUp: kpi.changePercent > 0, delta: percent(kpi.changePercent, 'exceptZero') }))
 
 const metricTabs = (Object.keys(dailyMetrics) as DailyMetric[]).map(key => ({ label: dailyMetrics[key].label, value: key }))
 
-const bars = computed(() => barLayout(dailySales.map(day => day[metric.value]), { gapPercent: 1.5, headroom: 1.1 }))
-const peakIndex = computed(() => bars.value.findIndex(bar => bar.isPeak))
-const peakBar = computed(() => bars.value[peakIndex.value])
-const peakDay = computed(() => dailySales[peakIndex.value]!)
+const chart = computed(() => barLayout(dailySales, day => day[metric.value], { gapPercent: 1.5, headroom: 1.1 }))
 
 const columns: TableColumn<Order>[] = [
   { accessorKey: 'id', header: 'Order' },
   { accessorKey: 'customer', header: 'Customer' },
   { accessorKey: 'placed', header: 'Placed' },
-  { accessorKey: 'total', header: 'Total' },
+  { accessorKey: 'total', header: 'Total', cell: ({ row }) => usd(row.original.total, 2) },
   { accessorKey: 'status', header: 'Status' }
 ]
 </script>

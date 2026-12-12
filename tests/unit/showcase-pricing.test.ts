@@ -27,16 +27,10 @@ describe('fitPlans', () => {
   it('labels each plan by its order limit', () => {
     expect(fitPlans(600).plans.map(fit => fit.limitLabel)).toEqual(['Up to 200', 'Up to 2,000', 'Unlimited'])
   })
-
-  it('lists the plans from the smallest order limit to the largest', () => {
-    const limits = plans.map(plan => plan.orderLimit)
-
-    expect(limits).toEqual([...limits].sort((left, right) => left - right))
-  })
 })
 
 describe('priceFor', () => {
-  const growth = plans.find(plan => plan.name === 'Growth')!
+  const growth = plans.Growth
 
   it('shows the monthly price with the yearly rate as the alternative', () => {
     expect(priceFor(growth, 'monthly')).toEqual({ perMonth: 49, note: 'or $39 a month, billed yearly' })

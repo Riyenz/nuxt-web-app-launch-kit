@@ -98,16 +98,16 @@
           <div class="inline-flex items-center gap-3 text-sm text-muted">
             <span class="flex -space-x-0.5">
               <span
-                v-for="(initials, index) in repeatCustomers"
-                :key="initials"
+                v-for="customer in repeatCustomers"
+                :key="customer.initials"
                 class="
                   flex size-6 items-center justify-center rounded-full
                   text-[9px] font-semibold text-white ring ring-default
                 "
-                :class="avatarTones[index]"
-              >{{ initials }}</span>
+                :class="customer.tone"
+              >{{ customer.initials }}</span>
             </span>
-            <span><span class="font-medium text-highlighted">{{ product.shopCount }}</span> run on {{ product.name }}</span>
+            <span><span class="font-medium text-highlighted">{{ count(product.shopCount) }} small shops</span> run on {{ product.name }}</span>
           </div>
           <h1
             class="
@@ -287,7 +287,7 @@
                 <p class="mt-2 text-5xl font-semibold tracking-tight">
                   $<InspiraNumberTicker
                     :decimal-places="0"
-                    :value="48210"
+                    :value="kpis.revenue.value"
                     :duration="900"
                   />
                 </p>
@@ -301,7 +301,7 @@
                     <UIcon
                       name="hugeicons:arrow-up-right-01"
                       class="size-4"
-                    />12.4%
+                    />{{ percent(kpis.revenue.changePercent) }}
                   </span>
                   <span class="text-primary-200">vs November</span>
                 </p>
@@ -402,7 +402,7 @@
               </div>
               <ul class="mt-2 px-6">
                 <li
-                  v-for="(order, index) in latestOrders"
+                  v-for="{ order, avatar } in latestOrders"
                   :key="order.id"
                   class="flex items-center gap-3 border-b border-default py-3"
                 >
@@ -411,8 +411,8 @@
                       flex size-12 shrink-0 items-center justify-center
                       rounded-full text-base font-semibold text-white
                     "
-                    :class="avatarTones[index]"
-                  >{{ initialsOf(order.customer) }}</span>
+                    :class="avatar.tone"
+                  >{{ avatar.initials }}</span>
                   <span class="min-w-0 flex-1">
                     <span class="block text-lg font-medium text-highlighted">{{ order.customer }}</span>
                     <span class="block truncate text-sm text-muted">{{ order.items }}</span>
@@ -423,13 +423,11 @@
                         block text-lg font-semibold text-highlighted
                         tabular-nums
                       "
-                    >{{ order.total }}</span>
+                    >{{ usd(order.total, 2) }}</span>
                     <span
                       class="block text-sm font-medium"
-                      :class="order.status === 'Unfulfilled' ? 'text-primary' : `
-                        text-muted
-                      `"
-                    >{{ order.status === 'Unfulfilled' ? 'To pack' : order.status }}</span>
+                      :class="phoneStatus[order.status].tone"
+                    >{{ phoneStatus[order.status].label }}</span>
                   </span>
                 </li>
               </ul>
@@ -489,11 +487,11 @@
                       text-highlighted
                     "
                   >
-                    New order #2049
+                    {{ latestEvent.name }}
                     <span class="text-sm font-normal text-muted">now</span>
                   </p>
                   <p class="truncate text-base text-toned">
-                    Jane Cooper · linen apron, 2 mugs · $86.00
+                    {{ latestEvent.description }}
                   </p>
                 </div>
               </div>
@@ -618,14 +616,14 @@
                 </p>
                 <span class="mt-2 flex -space-x-1.5">
                   <span
-                    v-for="(initials, index) in repeatCustomers"
-                    :key="initials"
+                    v-for="customer in repeatCustomers"
+                    :key="customer.initials"
                     class="
                       flex size-7 items-center justify-center rounded-full
                       text-[10px] font-semibold text-white ring-2 ring-default
                     "
-                    :class="avatarTones[index]"
-                  >{{ initials }}</span>
+                    :class="customer.tone"
+                  >{{ customer.initials }}</span>
                 </span>
               </div>
               <UIcon
@@ -655,7 +653,7 @@
                 "
               >
                 <span class="text-muted">Amount</span>
-                <span class="font-semibold text-highlighted">$1,920.00</span>
+                <span class="font-semibold text-highlighted">{{ usd(payout.amount, 2) }}</span>
               </div>
               <div
                 class="
@@ -664,7 +662,7 @@
                 "
               >
                 <span class="text-muted">Arrives</span>
-                <span class="font-semibold text-highlighted">Fri, Dec 12</span>
+                <span class="font-semibold text-highlighted">{{ payout.arrives }}</span>
               </div>
             </div>
             <div class="mt-3">
@@ -766,11 +764,11 @@
             >
               <div class="flex items-center justify-between text-xs">
                 <span class="font-medium text-highlighted">Today's orders</span>
-                <span class="font-medium text-primary">12 to pack</span>
+                <span class="font-medium text-primary">{{ shop.toPack }} to pack</span>
               </div>
               <ul class="mt-2 divide-y divide-default">
                 <li
-                  v-for="(order, index) in latestOrders"
+                  v-for="{ order } in latestOrders"
                   :key="order.id"
                   class="flex items-center gap-2.5 py-2 text-sm"
                 >
@@ -782,12 +780,12 @@
                     "
                   >
                     <UIcon
-                      :name="channels[index]!.icon"
+                      :name="channelIcons[order.channel]"
                       class="size-3.5"
                     />
                   </span>
                   <span class="flex-1 truncate text-highlighted">{{ order.customer }}</span>
-                  <span class="text-toned tabular-nums">{{ order.total }}</span>
+                  <span class="text-toned tabular-nums">{{ usd(order.total, 2) }}</span>
                 </li>
               </ul>
             </div>
@@ -846,12 +844,12 @@
                     rounded-md bg-white/10 px-2 py-1 text-xs font-medium
                     text-primary-100
                   "
-                >Arrives Mon 14 Dec</span>
+                >Arrives {{ payout.arrives }}</span>
               </div>
               <p class="mt-2 text-3xl font-semibold text-white tabular-nums">
                 $<InspiraNumberTicker
                   :decimal-places="0"
-                  :value="1920"
+                  :value="payout.amount"
                   :duration="900"
                 />.00
               </p>
@@ -1008,7 +1006,7 @@
           >
             <InspiraAnimatedList
               v-slot="{ item }"
-              :items="brandEvents"
+              :items="brandFeed"
               :delay="1100"
             >
               <InspiraNotification v-bind="item" />
@@ -1221,10 +1219,10 @@
                 Payment secured
               </p>
               <p class="truncate text-xs text-muted">
-                Checked by Stripe · 2,400 shops
+                Checked by Stripe · {{ count(product.shopCount) }} shops
               </p>
             </div>
-            <span class="text-sm font-semibold text-primary">$86.00</span>
+            <span class="text-sm font-semibold text-primary">{{ usd(latestOrder.total, 2) }}</span>
           </div>
         </div>
       </div>
@@ -1666,8 +1664,10 @@
 
 <script lang="ts" setup>
 import { smoothAreaPath } from '~/lib/showcase/chart'
-import { dailySales, orders, shop } from '~/lib/showcase/dashboard'
-import { appStores, brandEvents, channels, featureRows, features, footerColumns, lowStock, phoneStats, phoneTabs, product, repeatCustomers, siteNav, socialLinks, topCustomers } from '~/lib/showcase/landing'
+import { activityFeed, channelIcons, dailySales, kpis, latestEvent, latestOrder, lowStock, orders, payout, shop } from '~/lib/showcase/dashboard'
+import type { OrderStatus } from '~/lib/showcase/dashboard'
+import { count, percent, usd } from '~/lib/showcase/format'
+import { appStores, brandEventColors, channels, featureRows, features, footerColumns, phoneStats, phoneTabs, product, siteNav, socialLinks, topCustomers } from '~/lib/showcase/landing'
 import type { FeatureTone } from '~/lib/showcase/landing'
 import { ORDER_SLIDER, fitPlans, ordersLabel, planIncludes, priceFor } from '~/lib/showcase/pricing'
 import type { BillingPeriod } from '~/lib/showcase/pricing'
@@ -1693,12 +1693,19 @@ const payoutCard = ref<HTMLElement[]>()
 const payoutFrom = ref<HTMLElement[]>()
 const payoutTo = ref<HTMLElement[]>()
 
-const latestOrders = orders.slice(0, 3)
+const avatarTones = ['bg-primary', 'bg-primary-950', 'bg-primary-400', 'bg-primary-700']
+const repeatCustomers = topCustomers.map((customer, index) => avatarFor(customer.name, index))
+const latestOrders = orders.slice(0, 3).map((order, index) => ({ order, avatar: avatarFor(order.customer, index) }))
+const brandFeed = activityFeed(brandEventColors)
+const phoneStatus: Record<OrderStatus, { label: string, tone: string }> = {
+  Unfulfilled: { label: 'To pack', tone: 'text-primary' },
+  Paid: { label: 'Paid', tone: 'text-muted' },
+  Shipped: { label: 'Shipped', tone: 'text-muted' },
+  Refunded: { label: 'Refunded', tone: 'text-muted' }
+}
 const innerOrbit = channels.slice(0, 3)
 const outerOrbit = channels.slice(3)
 const phoneChart = smoothAreaPath(dailySales.map(day => day.revenue), { width: 310, height: 88, inset: 8 })
-
-const avatarTones = ['bg-primary', 'bg-primary-950', 'bg-primary-400', 'bg-primary-700']
 
 const heroCursors = [
   { name: 'Maya', position: 'top-40 left-2 lg:-left-16', text: 'text-primary', bg: 'bg-primary' },
@@ -1734,7 +1741,10 @@ onMounted(() => {
   isHydrated.value = true
 })
 
-function initialsOf(name: string) {
-  return name.split(' ').map(word => word[0]).join('')
+function avatarFor(name: string, index: number) {
+  return {
+    initials: name.split(' ').map(word => word[0]).join(''),
+    tone: avatarTones[index % avatarTones.length]
+  }
 }
 </script>

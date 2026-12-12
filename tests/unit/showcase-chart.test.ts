@@ -40,17 +40,18 @@ describe('smoothAreaPath', () => {
 
 describe('barLayout', () => {
   it('splits the width into equal bars and gaps and marks the tallest bar as the peak', () => {
-    const bars = barLayout([1, 4, 2], { gapPercent: 2, headroom: 1.25 })
+    const { bars, peak } = barLayout([1, 4, 2], value => value, { gapPercent: 2, headroom: 1.25 })
 
     expect(bars).toEqual([
-      { leftPercent: 0, widthPercent: 32, centerPercent: 16, topPercent: 80, isPeak: false },
-      { leftPercent: 34, widthPercent: 32, centerPercent: 50, topPercent: 20, isPeak: true },
-      { leftPercent: 68, widthPercent: 32, centerPercent: 84, topPercent: 60, isPeak: false }
+      { item: 1, leftPercent: 0, widthPercent: 32, centerPercent: 16, topPercent: 80, isPeak: false },
+      { item: 4, leftPercent: 34, widthPercent: 32, centerPercent: 50, topPercent: 20, isPeak: true },
+      { item: 2, leftPercent: 68, widthPercent: 32, centerPercent: 84, topPercent: 60, isPeak: false }
     ])
+    expect(peak.item).toBe(4)
   })
 
   it('fills the full width', () => {
-    const bars = barLayout([3, 1, 2, 5, 4], { gapPercent: 1.5, headroom: 1.1 })
+    const { bars } = barLayout([3, 1, 2, 5, 4], value => value, { gapPercent: 1.5, headroom: 1.1 })
     const last = bars[bars.length - 1]!
 
     expect(last.leftPercent + last.widthPercent).toBeCloseTo(100, 1)

@@ -1,4 +1,6 @@
-import type { ActivityEvent } from './dashboard'
+import { channelIcons, kpis, shop } from './dashboard'
+import type { ActivityKind } from './dashboard'
+import { count } from './format'
 
 export type FeatureTone = 'light' | 'mid' | 'deep'
 
@@ -16,7 +18,7 @@ export type FeatureRow = {
   items: { label: string, icon: string, content: string, value: string }[]
 }
 
-export const product = { name: 'Stockroom', tagline: 'The calm dashboard for small online shops.', shopCount: '2,400 small shops' }
+export const product = { name: 'Stockroom', tagline: 'The calm dashboard for small online shops.', shopCount: 2400 }
 
 export const siteNav: readonly LinkItem[] = [
   { label: 'Home', to: '/#home' },
@@ -26,28 +28,13 @@ export const siteNav: readonly LinkItem[] = [
   { label: 'Contact', to: '/#contact' }
 ]
 
-export const repeatCustomers = ['JC', 'DL', 'KW', 'LA'] as const
-
-export const channels: readonly Channel[] = [
-  { name: 'Instagram', icon: 'simple-icons:instagram' },
-  { name: 'Etsy', icon: 'simple-icons:etsy' },
-  { name: 'Stripe', icon: 'simple-icons:stripe' },
-  { name: 'TikTok', icon: 'simple-icons:tiktok' },
-  { name: 'Shopify', icon: 'simple-icons:shopify' },
-  { name: 'Amazon', icon: 'simple-icons:amazon' }
-]
+export const channels: readonly Channel[] = Object.entries(channelIcons).map(([name, icon]) => ({ name, icon }))
 
 export const features: readonly Feature[] = [
   { tone: 'light', title: 'Orders in one place', description: 'Every order from your store, Instagram and markets lands in one list, ready to pack.', to: '/#orders' },
   { tone: 'mid', title: 'Stock that warns you', description: 'Get told before a best seller runs out, with how many days of stock are left.', to: '/#channels' },
   { tone: 'deep', title: 'Payouts you can follow', description: 'See what you earned, what is on its way to your bank and when it arrives.', to: '/#pricing' }
 ]
-
-export const lowStock = [
-  { name: 'Oak cutting board', left: 4, note: 'Runs out in about 3 days', stockPercent: 12 },
-  { name: 'Linen apron', left: 18, note: 'About 2 weeks left', stockPercent: 48 },
-  { name: 'Stoneware mug', left: 42, note: 'Plenty for this month', stockPercent: 86 }
-] as const
 
 export const featureRows: readonly FeatureRow[] = [
   {
@@ -85,14 +72,13 @@ export const featureRows: readonly FeatureRow[] = [
   }
 ]
 
-export const brandEvents: readonly ActivityEvent[] = [
-  { name: 'New order #2049', description: 'Jane Cooper · linen apron, 2 mugs · $86.00', time: 'just now', icon: 'hugeicons:shopping-bag-02', color: 'var(--ui-primary)' },
-  { name: 'Payout sent', description: '$1,920.00 to your bank account', time: '2m ago', icon: 'hugeicons:credit-card', color: 'var(--ui-color-primary-950)' },
-  { name: 'New 5-star review', description: '“The mug keeps coffee hot for ages.”', time: '12m ago', icon: 'hugeicons:star', color: 'var(--ui-color-primary-400)' },
-  { name: 'New customer', description: 'Devon Lane signed up from Instagram', time: '20m ago', icon: 'hugeicons:user-add-01', color: 'var(--ui-color-primary-700)' },
-  { name: 'Stock running low', description: 'Oak cutting board · 4 left', time: '34m ago', icon: 'hugeicons:package', color: 'var(--ui-color-primary-950)' },
-  { name: 'New order #2048', description: 'Kristin Watson · stoneware bowl · $37.00', time: '41m ago', icon: 'hugeicons:shopping-bag-02', color: 'var(--ui-primary)' }
-]
+export const brandEventColors: Record<ActivityKind, string> = {
+  order: 'var(--ui-primary)',
+  payout: 'var(--ui-color-primary-950)',
+  review: 'var(--ui-color-primary-400)',
+  customer: 'var(--ui-color-primary-700)',
+  stock: 'var(--ui-color-primary-950)'
+}
 
 export const topCustomers = [
   { name: 'Jane Cooper', detail: '14 orders', amount: 1240 },
@@ -102,8 +88,8 @@ export const topCustomers = [
 ] as const
 
 export const phoneStats = [
-  { label: 'Orders', value: '1,224', icon: 'hugeicons:shopping-bag-02' },
-  { label: 'To pack', value: '12', icon: 'hugeicons:package' }
+  { label: 'Orders', value: count(kpis.orders.value), icon: 'hugeicons:shopping-bag-02' },
+  { label: 'To pack', value: count(shop.toPack), icon: 'hugeicons:package' }
 ] as const
 
 export const phoneTabs = [
