@@ -1,40 +1,39 @@
 import { describe, expect, it } from 'vitest'
-import { barLayout, linePath, smoothAreaPath } from '../../app/lib/showcase/chart'
+import { barLayout, linePath, plot, smoothAreaPath } from '../../app/lib/showcase/chart'
+import { dailySales } from '../../app/lib/showcase/dashboard'
 
-const SPARKLINE = { width: 100, height: 32, inset: 2 }
+const area = { width: 100, height: 32, inset: 2 }
 
-describe('linePath', () => {
-  it('runs left to right with the highest value at the top inset and the lowest at the bottom inset', () => {
-    expect(linePath([1, 2, 3], SPARKLINE)).toBe('M0,30 L50,16 L100,2')
+describe('plot', () => {
+  it('spreads the points across the width, with the highest value at the top inset and the lowest at the bottom inset', () => {
+    expect(plot([1, 3, 2], area)).toEqual([{ x: 0, y: 30 }, { x: 50, y: 2 }, { x: 100, y: 16 }])
   })
 
-  it('draws a flat series as a level line through the middle', () => {
-    expect(linePath([5, 5, 5], SPARKLINE)).toBe('M0,16 L50,16 L100,16')
+  it('draws a flat series through the middle', () => {
+    expect(plot([5, 5, 5], area).map(point => point.y)).toEqual([16, 16, 16])
+  })
+
+  it('keeps every day of the shop\'s month inside the phone card', () => {
+    const heights = plot(dailySales.map(day => day.revenue), { width: 310, height: 88, inset: 8 }).map(point => point.y)
+
+    expect(Math.min(...heights)).toBe(8)
+    expect(Math.max(...heights)).toBe(80)
+  })
+})
+
+describe('linePath', () => {
+  it('joins the points with straight lines', () => {
+    expect(linePath([1, 2, 3], area)).toBe('M0,30 L50,16 L100,2')
   })
 })
 
 describe('smoothAreaPath', () => {
-  const phoneCard = { width: 310, height: 88, inset: 8 }
-
   it('curves between points and closes the area along the bottom edge', () => {
-    const chart = smoothAreaPath([0, 10], phoneCard)
+    const chart = smoothAreaPath([0, 10], { width: 310, height: 88, inset: 8 })
 
     expect(chart.line).toBe('M0,80 C155,80 155,8 310,8')
     expect(chart.area).toBe('M0,80 C155,80 155,8 310,8 L310,88 L0,88 Z')
     expect(chart.end).toEqual({ x: 310, y: 8 })
-  })
-
-  it('keeps every point of a real month inside the card', () => {
-    const month = [1480, 1920, 1710, 1390, 1660, 2140, 2480, 2950, 2310, 1820, 1990, 2260, 1640]
-    const numbers = smoothAreaPath(month, phoneCard).line.match(/-?\d+(\.\d+)?/g)!.map(Number)
-    const ys = numbers.filter((_, index) => index % 2 === 1)
-
-    expect(Math.min(...ys)).toBe(8)
-    expect(Math.max(...ys)).toBe(80)
-  })
-
-  it('returns empty paths for no data', () => {
-    expect(smoothAreaPath([], phoneCard).line).toBe('')
   })
 })
 

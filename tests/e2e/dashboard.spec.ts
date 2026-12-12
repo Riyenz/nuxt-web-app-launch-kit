@@ -15,15 +15,22 @@ test.describe('dashboard', () => {
   test('the Orders switch redraws the chart by day', async ({ page }) => {
     await signInAsOwner(page)
 
-    await expect(page.getByText('Best day: Dec 6, $2,950')).toBeVisible()
+    await expect(page.getByText('Revenue by day')).toBeVisible()
+    await expect(page.getByText('Dec 6 · $2,950')).toBeVisible()
     await page.getByRole('tab', { name: 'Orders' }).click()
+    await expect(page.getByText('Orders by day')).toBeVisible()
+    await expect(page.getByText('Dec 6 · 75 orders')).toBeVisible()
     await expect(page.getByText('Best day: Dec 6, 75 orders')).toBeVisible()
   })
 
-  test('the bell opens the notifications panel', async ({ page }) => {
+  test('the bell says how many notifications are unread and opens the panel', async ({ page }) => {
     await signInAsOwner(page)
 
-    await page.getByRole('button', { name: 'Notifications' }).click()
-    await expect(page.getByRole('dialog', { name: 'Notifications' })).toBeVisible()
+    await page.getByRole('button', { name: 'Notifications, 2 unread' }).click()
+    const panel = page.getByRole('dialog', { name: 'Notifications' })
+    await expect(panel).toBeVisible()
+    await panel.getByRole('button', { name: 'Mark all read' }).click()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible()
   })
 })

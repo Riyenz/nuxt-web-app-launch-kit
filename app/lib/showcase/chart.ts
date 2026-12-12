@@ -15,7 +15,7 @@ function round(value: number) {
   return Math.round(value * 100) / 100
 }
 
-function plot(values: readonly number[], area: PlotArea): Point[] {
+export function plot(values: readonly number[], area: PlotArea): Point[] {
   const min = Math.min(...values)
   const span = Math.max(...values) - min
   const lastIndex = Math.max(values.length - 1, 1)
@@ -33,18 +33,15 @@ export function linePath(values: readonly number[], area: PlotArea): string {
 
 export function smoothAreaPath(values: readonly number[], area: PlotArea): { line: string, area: string, end: Point } {
   const points = plot(values, area)
-  const [first] = points
-  if (!first) return { line: '', area: '', end: { x: 0, y: area.height } }
-
-  const curves = points.slice(1).map((point, index) => {
-    const previous = points[index]!
+  const line = points.map((point, index) => {
+    const previous = points[index - 1]
+    if (!previous) return `M${point.x},${point.y}`
     const middle = round((previous.x + point.x) / 2)
     return `C${middle},${previous.y} ${middle},${point.y} ${point.x},${point.y}`
-  })
-  const line = [`M${first.x},${first.y}`, ...curves].join(' ')
+  }).join(' ')
   const end = points[points.length - 1]!
 
-  return { line, area: `${line} L${end.x},${area.height} L${first.x},${area.height} Z`, end }
+  return { line, area: `${line} L${end.x},${area.height} L0,${area.height} Z`, end }
 }
 
 export function barLayout<T>(

@@ -161,8 +161,11 @@ export function activityFeed(colors: Record<ActivityKind, string>) {
   return activityEvents.map(({ kind, ...event }) => ({ ...event, icon: activityIcons[kind], color: colors[kind] }))
 }
 
-export function greetingFor(hour: number): string {
-  if (hour < 12) return 'Good morning'
-  if (hour < 18) return 'Good afternoon'
-  return 'Good evening'
+export const GREETINGS = ['Good morning', 'Good afternoon', 'Good evening'] as const
+
+export function greetingFor(hour: number): (typeof GREETINGS)[number] {
+  const [morning, afternoon, evening] = GREETINGS
+  if (hour < 12) return morning
+  if (hour < 18) return afternoon
+  return evening
 }
