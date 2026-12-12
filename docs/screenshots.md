@@ -47,11 +47,13 @@ pnpm shot dashboard --responsive               # desktop + mobile in one run
 | `--mobile` | 390x844 with a touch profile |
 | `--responsive` | Capture each screen twice: `-desktop.png` and `-mobile.png` |
 | `--dark` | Dark mode |
+| `--reduced-motion` | Ask the page for reduced motion, so animations show their resting state at once |
 | `--full` | Full page instead of the viewport |
 | `--clip <selector>` | Screenshot one element, e.g. `--clip "[role=dialog]"` |
 | `--do <action>` | Act before the shot; repeatable, runs in order |
 | `--relabel <a=>b>` | Replace the text `a` with `b` just before the shot; repeatable |
 | `--name <basename>` | Output file name |
+| `--quality <1-100>` | Write a JPEG at this quality instead of a PNG |
 | `--out <dir>` | Output directory, default `.shots` |
 | `--port <n>` / `--base-url <url>` | Choose the port, or point at a server you already run |
 | `--fresh` | Sign in again instead of reusing the cached session |

@@ -41,6 +41,7 @@ Options
   --mobile           capture at ${MOBILE_VIEWPORT.width}x${MOBILE_VIEWPORT.height} with a touch device profile
   --responsive       capture each screen twice: desktop and mobile
   --dark             dark mode
+  --reduced-motion   ask the page for reduced motion, so animations rest in their final state
   --full             full-page instead of viewport
   --clip <selector>  screenshot one element only
   --do <action>      act before the shot; repeatable, in order:
@@ -49,6 +50,7 @@ Options
                        wait:<selector>    sleep:<ms>            scroll:<selector>
   --relabel <a=>b>   replace the text a with b just before the shot; repeatable
   --name <basename>  output file name
+  --quality <1-100>  write a JPEG at this quality instead of a PNG
   --out <dir>        output directory (default: .shots)
   --port <n>         dev server port
   --base-url <url>   use a server that is already running elsewhere
@@ -87,11 +89,13 @@ function parseArgs(argv) {
     isMobile: false,
     isResponsive: false,
     isDark: false,
+    isReducedMotion: false,
     isFull: false,
     isFresh: false,
     clip: null,
     relabels: [],
     name: null,
+    quality: null,
     outDir: SHOT_DIR,
     port: null,
     baseURL: null,
@@ -146,6 +150,13 @@ function parseArgs(argv) {
       }
       case '--name':
         options.name = next()
+        break
+      case '--quality':
+        options.quality = Number(next())
+        if (!Number.isInteger(options.quality) || options.quality < 1 || options.quality > 100) fail('--quality wants a whole number from 1 to 100')
+        break
+      case '--reduced-motion':
+        options.isReducedMotion = true
         break
       case '--out':
         options.outDir = path.resolve(ROOT, next())
@@ -217,7 +228,7 @@ function resolveTargets(options) {
         role,
         viewport,
         isMobile,
-        file: path.join(options.outDir, `${base}${suffix}.png`)
+        file: path.join(options.outDir, `${base}${suffix}.${options.quality ? 'jpg' : 'png'}`)
       }
     }
 
@@ -372,6 +383,7 @@ async function openContext(browser, target, options, baseURL, statePath) {
     isMobile: target.isMobile,
     hasTouch: target.isMobile,
     colorScheme: options.isDark ? 'dark' : 'light',
+    reducedMotion: options.isReducedMotion ? 'reduce' : 'no-preference',
     locale: LOCALE,
     timezoneId: TIMEZONE
   })
@@ -520,6 +532,7 @@ async function captureTarget(browser, target, options, baseURL) {
   await subject.screenshot({
     path: target.file,
     animations: 'disabled',
+    ...(options.quality ? { type: 'jpeg', quality: options.quality } : {}),
     ...(options.clip ? {} : { fullPage: options.isFull })
   })
   phases.shot = shotClock()

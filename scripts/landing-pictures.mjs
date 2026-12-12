@@ -3,12 +3,13 @@ import { fileURLToPath } from 'node:url'
 
 const SHOT = fileURLToPath(new URL('./shot.mjs', import.meta.url))
 const VIEWPORT = '1280x747'
+const JPEG_QUALITY = '80'
 const OUT_DIR = 'public/landing'
 const RELABELS = [
   'QA Owner=>Maya Reyes',
-  'Good afternoon=>Good morning',
-  'Good evening=>Good morning',
-  ', QA=>, Maya',
+  'Good afternoon, QA=>Good morning, Maya',
+  'Good evening, QA=>Good morning, Maya',
+  'Good morning, QA=>Good morning, Maya',
   'QO=>MR'
 ]
 const COLOR_MODES = [
@@ -25,7 +26,8 @@ for (const mode of COLOR_MODES) {
     '--size', VIEWPORT,
     '--out', OUT_DIR,
     '--name', `dashboard-${mode.name}`,
-    '--do', 'sleep:7500',
+    '--quality', JPEG_QUALITY,
+    '--reduced-motion',
     ...RELABELS.flatMap(pair => ['--relabel', pair]),
     ...mode.flags,
     ...extraArgs

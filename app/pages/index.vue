@@ -544,11 +544,12 @@
             "
           >
             <UColorModeImage
-              light="/landing/dashboard-light.png"
-              dark="/landing/dashboard-dark.png"
+              light="/landing/dashboard-light.jpg"
+              dark="/landing/dashboard-dark.jpg"
               alt="The Stockroom dashboard for Northwind Goods: revenue, orders, a revenue by day chart, the monthly goal and live activity"
               width="1200"
               height="700"
+              loading="lazy"
             />
           </InspiraSafariMockup>
           <div
