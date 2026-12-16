@@ -1,4 +1,4 @@
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
   const authStore = useAuthStore()
 
   function refreshSession() {
@@ -7,7 +7,9 @@ export default defineNuxtPlugin(() => {
     })
   }
 
-  if (!authStore.isLoaded) refreshSession()
+  nuxtApp.hooks.hookOnce('app:suspense:resolve', () => {
+    if (!authStore.isLoaded) refreshSession()
+  })
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refreshSession()

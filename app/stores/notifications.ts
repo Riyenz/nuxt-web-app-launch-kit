@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { activityEvents, activityIcons } from '~/lib/showcase/dashboard'
 
 export type AppNotification = {
   id: number
@@ -11,32 +12,14 @@ export type AppNotification = {
 }
 
 function sampleNotifications(): AppNotification[] {
-  return [
-    {
-      id: 1,
-      title: 'New order received',
-      description: 'Order #1024 from Jane Cooper',
-      time: '2m ago',
-      icon: 'hugeicons:package',
-      isUnread: true
-    },
-    {
-      id: 2,
-      title: 'Payment successful',
-      description: '$240.00 from Acme Inc.',
-      time: '1h ago',
-      icon: 'hugeicons:credit-card',
-      isUnread: true
-    },
-    {
-      id: 3,
-      title: 'Weekly report ready',
-      description: 'Your analytics report is available',
-      time: 'Yesterday',
-      icon: 'hugeicons:chart-01',
-      isUnread: false
-    }
-  ]
+  return activityEvents.slice(0, 3).map((event, index) => ({
+    id: index + 1,
+    title: event.name,
+    description: event.description,
+    time: event.time,
+    icon: activityIcons[event.kind],
+    isUnread: index < 2
+  }))
 }
 
 export const useNotificationsStore = defineStore('notifications', () => {

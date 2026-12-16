@@ -17,6 +17,11 @@ const APP_SPECS = [
   'tests/e2e/users-api.spec.ts'
 ]
 
+const SHOWCASE_SPECS = [
+  'tests/e2e/dashboard.spec.ts',
+  'tests/e2e/login.spec.ts'
+]
+
 const AUTH_SPECS = [
   'tests/e2e/dashboard.spec.ts',
   'tests/e2e/login.spec.ts',
@@ -37,6 +42,15 @@ const RULES = [
       /^app\/pages\/index\.vue$/
     ],
     specs: ['tests/e2e/login.spec.ts']
+  },
+  {
+    name: 'showcase data and Inspira components',
+    patterns: [
+      /^app\/lib\/showcase\//,
+      /^app\/components\/inspira\//,
+      /^app\/lib\/utils\.ts$/
+    ],
+    specs: SHOWCASE_SPECS
   },
   {
     name: 'app shell',

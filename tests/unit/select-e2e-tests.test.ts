@@ -17,6 +17,17 @@ describe('selectE2eTests', () => {
     expect(selection.isFullSuite).toBe(false)
   })
 
+  it.each([
+    'app/lib/showcase/landing.ts',
+    'app/components/inspira/Marquee.vue',
+    'app/lib/utils.ts'
+  ])('maps the showcase file %s to the landing and dashboard specs', (file) => {
+    const selection = selectE2eTests([file])
+
+    expect(selection.specs).toEqual(['tests/e2e/dashboard.spec.ts', 'tests/e2e/login.spec.ts'])
+    expect(selection.isFullSuite).toBe(false)
+  })
+
   it('runs the full suite for shared infrastructure', () => {
     const selection = selectE2eTests(['prisma/schema.prisma'])
 

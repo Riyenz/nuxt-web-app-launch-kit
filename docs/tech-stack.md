@@ -34,15 +34,15 @@ Nuxt's own version and keeps every config key type-checked. **Bump the two toget
 
 ### UI Components
 
-Build every UI element from **Nuxt UI** components. Never hand-build buttons, cards or badges, and don't add custom components. See [Building UI](coding-scenarios/component-development.md). The app-level color scheme is:
+Build every UI element from **Nuxt UI** components. Never hand-build buttons, cards or badges, and don't add custom components. The one exception is the Inspira UI copies in `app/components/inspira/`. See [Building UI](coding-scenarios/component-development.md). The app-level color scheme is:
 
-- Primary: blue
+- Primary: indigo
 - Secondary: indigo
 - Neutral: slate
 
 ### Authentication
 
-Use **Better Auth** for all authentication. It runs inside the app: `server/utils/auth.ts` configures it (`getAuth()`) and `server/api/auth/[...all].ts` mounts it. The browser client is `app/lib/auth-client.ts`. Signed-in state lives in the Pinia store `app/stores/auth.ts`. In components and pages, call `useAuthStore()` (`user`, `isLoaded`, `isSignedIn`, `refresh`, `signIn`, `signUp`, `signOut`); do not call the client directly. `app/plugins/auth.client.ts` loads the session at startup and again when the tab becomes visible. Users and sessions are Prisma models in the app's own database (`AuthUser`, `AuthSession`, `AuthAccount`, `AuthVerification`, `AuthRateLimit`).
+Use **Better Auth** for all authentication. It runs inside the app: `server/utils/auth.ts` configures it (`getAuth()`) and `server/api/auth/[...all].ts` mounts it. The browser client is `app/lib/auth-client.ts`. Signed-in state lives in the Pinia store `app/stores/auth.ts`. In components and pages, call `useAuthStore()` (`user`, `isLoaded`, `isSignedIn`, `refresh`, `signIn`, `signUp`, `signOut`); do not call the client directly. `app/plugins/auth.client.ts` loads the session once hydration ends (`app:suspense:resolve`) and again when the tab becomes visible. Until then the store reads signed out, so every page hydrates against the same markup the server sent and then switches to the signed-in buttons. Read `isSignedIn` from the store directly; a page needs no hydration guard of its own. Users and sessions are Prisma models in the app's own database (`AuthUser`, `AuthSession`, `AuthAccount`, `AuthVerification`, `AuthRateLimit`).
 
 Sign-up is guarded by Cloudflare Turnstile (rendered by `app/composables/useTurnstile.ts`, used by `app/pages/auth/sign-up.vue`; the server's captcha plugin checks the `x-captcha-response` header on `/sign-up/email`). Configuration requires the `BETTER_AUTH_SECRET`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` environment variables. Email verification and password reset are not set up; both need an email sender.
 

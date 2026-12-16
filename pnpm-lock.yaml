@@ -11,6 +11,9 @@ importers:
       '@iconify-json/hugeicons':
         specifier: ^1.2.24
         version: 1.2.24
+      '@iconify-json/simple-icons':
+        specifier: ^1.2.106
+        version: 1.2.106
       '@neon/config':
         specifier: ^1.14.20
         version: 1.14.20
@@ -32,12 +35,18 @@ importers:
       '@prisma/client':
         specifier: ^7.9.0
         version: 7.10.0(prisma@7.10.0(@types/react@19.2.14)(magicast@0.5.5)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3))(typescript@5.9.3)
+      '@vueuse/core':
+        specifier: ^14.4.0
+        version: 14.4.0(vue@3.5.47(typescript@5.9.3))
       better-auth:
         specifier: ^1.7.30
         version: 1.7.30(@prisma/client@7.10.0(prisma@7.10.0(@types/react@19.2.14)(magicast@0.5.5)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3))(typescript@5.9.3))(mysql2@3.15.3)(pg@8.23.1)(prisma@7.10.0(@types/react@19.2.14)(magicast@0.5.5)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(vitest@4.1.11(@types/node@25.5.0)(vite@8.4.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.8.2)))(vue@3.5.47(typescript@5.9.3))
       dotenv:
         specifier: ^17.2.3
         version: 17.3.1
+      motion-v:
+        specifier: ^2.14.0
+        version: 2.14.0(@vueuse/core@14.4.0(vue@3.5.47(typescript@5.9.3)))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(vue@3.5.47(typescript@5.9.3))
       nuxt:
         specifier: ^4.7.0
         version: 4.7.0(f694a2561e41339a54d2d4721dbe5ca6)
@@ -47,6 +56,9 @@ importers:
       pinia:
         specifier: ^4.1.0
         version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3))
+      tailwind-merge:
+        specifier: ^3.7.3
+        version: 3.7.3
     devDependencies:
       '@dotenvx/dotenvx':
         specifier: ^1.71.0
@@ -1103,6 +1115,9 @@ packages:
 
   '@iconify-json/hugeicons@1.2.24':
     resolution: {integrity: sha512-GE87tbpE1XfgTHCZcBsQlHAFfOrWjIRzV9TJbyLHO86Svow4lPdGYWByThqUwnYcTNx9xghLBZbKwW9fYkJXZg==}
+
+  '@iconify-json/simple-icons@1.2.106':
+    resolution: {integrity: sha512-vN9TaRtJC/tF+reZQplrgRjHn3M88End8R0+vX6Oe+eY9j+MkM+PZoLKOe/F3azT3F4mMeYZUCcMzIC66uSrSA==}
 
   '@iconify/collections@1.0.776':
     resolution: {integrity: sha512-RLTwSLPYVevLIlOkQ5iQVr8aXklVR0YYobIlDk3mXaanjDqDeenBV0Ir8Izkixahwr4Xw2XIj97D5Zbvt30YRw==}
@@ -9692,6 +9707,10 @@ snapshots:
   '@humanwhocodes/retry@0.4.3': {}
 
   '@iconify-json/hugeicons@1.2.24':
+    dependencies:
+      '@iconify/types': 2.0.0
+
+  '@iconify-json/simple-icons@1.2.106':
     dependencies:
       '@iconify/types': 2.0.0
 

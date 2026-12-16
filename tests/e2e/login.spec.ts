@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { signInAsOwner } from './helpers/auth'
+import { signInAsOwner, signInWithEmail } from './helpers/auth'
+import { dashboardGreeting } from './helpers/dashboard'
 import { QA_ACCOUNTS } from './helpers/qa-accounts.mjs'
 
 async function signInThroughForm(page: Page, password = QA_ACCOUNTS.owner.password) {
@@ -9,37 +10,56 @@ async function signInThroughForm(page: Page, password = QA_ACCOUNTS.owner.passwo
 }
 
 test.describe('authentication', () => {
-  test('a signed-in owner reaches the dashboard', async ({ page }) => {
+  test('a signed-in owner reaches the dashboard and stays there once the session loads', async ({ page }) => {
     await signInAsOwner(page)
 
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
+    await expect(dashboardGreeting(page)).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    await expect(page).toHaveURL(url => url.pathname === '/app/dashboard')
+  })
+
+  test('a signed-in owner on the landing page gets the dashboard buttons without a hydration error', async ({ page }) => {
+    const hydrationErrors: string[] = []
+    page.on('console', (message) => {
+      if (/hydration/i.test(message.text())) hydrationErrors.push(message.text())
+    })
+    await signInWithEmail(page, QA_ACCOUNTS.owner.email)
+
+    await page.goto('/')
+
+    await expect(page.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute('href', '/app/dashboard')
+    await expect(page.getByRole('link', { name: 'Open dashboard' }).first()).toHaveAttribute('href', '/app/dashboard')
+    await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
+    await page.waitForLoadState('networkidle')
+    expect(hydrationErrors).toEqual([])
   })
 
   test('the landing page renders for a signed-out visitor', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('link', { name: 'LaunchKit' }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Stockroom', exact: true }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Start free trial' }).first()).toHaveAttribute('href', '/auth/sign-up')
   })
 
   test('a signed-out visit to the dashboard lands on sign-in', async ({ page }) => {
     await page.goto('/app/dashboard')
 
     await expect(page).toHaveURL(url => url.pathname === '/auth/sign-in' && url.searchParams.get('redirect') === '/app/dashboard')
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeHidden()
+    await expect(dashboardGreeting(page)).toBeHidden()
   })
 
   test('app paths are case-sensitive, so no casing skips the guard', async ({ page }) => {
     await page.goto('/APP/dashboard')
 
     await expect(page.getByRole('heading', { name: '404', level: 1 })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeHidden()
+    await expect(dashboardGreeting(page)).toBeHidden()
   })
 
   test('signing in through the form returns to the page that asked', async ({ page }) => {
     await page.goto('/auth/sign-in?redirect=/app/dashboard')
     await signInThroughForm(page)
 
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
+    await expect(dashboardGreeting(page)).toBeVisible()
   })
 
   test('a wrong password shows the error and stays on sign-in', async ({ page }) => {
@@ -53,11 +73,11 @@ test.describe('authentication', () => {
   test('signing out from the menu ends the session in every open tab', async ({ page, context }) => {
     await page.goto('/auth/sign-in?redirect=/app/dashboard')
     await signInThroughForm(page)
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
+    await expect(dashboardGreeting(page)).toBeVisible()
 
     const otherTab = await context.newPage()
     await otherTab.goto('/app/dashboard')
-    await expect(otherTab.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
+    await expect(dashboardGreeting(otherTab)).toBeVisible()
 
     await page.getByRole('button', { name: QA_ACCOUNTS.owner.name }).click()
     await page.getByRole('menuitem', { name: 'Sign out' }).click()
@@ -81,7 +101,7 @@ test.describe('sign-up', () => {
     await expect(submit).toBeEnabled()
     await submit.click()
 
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
+    await expect(dashboardGreeting(page)).toBeVisible()
   })
 
   test('the server refuses a sign-up that skipped the bot check', async ({ request, baseURL }) => {

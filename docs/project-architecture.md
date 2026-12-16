@@ -11,15 +11,18 @@
 │   ├── app.config.ts             # App-level configuration
 │   ├── pages/                    # File-based routing pages
 │   ├── layouts/                  # Layout components
+│   ├── components/inspira/       # Inspira UI copies, the only custom components (<InspiraMarquee>)
 │   ├── composables/              # useTurnstile.ts: the Cloudflare bot check on sign-up
 │   ├── middleware/               # auth.global.ts sends signed-out visitors on /app/** to /auth/sign-in
 │   ├── pages/auth/               # sign-in.vue and sign-up.vue
-│   ├── plugins/                  # auth.client.ts loads the session at startup and when the tab is shown
+│   ├── plugins/                  # auth.client.ts loads the session once hydration ends and when the tab is shown
 │   ├── stores/                   # Pinia stores for state shared across components (auto-imported), incl. auth.ts
 │   ├── assets/css/               # Global CSS styles
 │   ├── lib/                      # Shared utilities
 │   │   ├── auth-client.ts        # Better Auth browser client (better-auth/client)
-│   │   └── prisma.ts             # Prisma Client singleton instance
+│   │   ├── prisma.ts             # Prisma Client singleton instance
+│   │   ├── utils.ts              # cn() for the Inspira copies
+│   │   └── showcase/             # Demo data and pure logic for the landing and dashboard (landing.ts, dashboard.ts, pricing.ts, chart.ts, format.ts)
 ├── generated/prisma/             # Prisma Client output (generated, do not edit)
 ├── server/                       # Server-side code
 │   ├── middleware/               # auth.ts answers 401 to signed-out calls on /api/**
@@ -50,7 +53,7 @@
 ### App Config (`app/app.config.ts`)
 
 - **UI Colors**:
-  - Primary: blue
+  - Primary: indigo
   - Secondary: indigo
   - Neutral: slate
 
@@ -69,7 +72,7 @@ Nuxt provides these auto-imports and aliases:
 - `~/` - The `app/` directory
 - `@/` - The `app/` directory (alternative)
 - `~~/` and `@@/` - The repo root
-- There is no `app/components/`. Pages and layouts compose Nuxt UI components directly, and lint rejects any file in that folder
+- `app/components/` holds only the Inspira UI copies in `app/components/inspira/`, auto-imported with the folder prefix (`<InspiraMarquee>`). Pages and layouts compose Nuxt UI components and these copies, and lint rejects any other file in `app/components/`
 - Composables in `app/composables/` are auto-imported
 - Stores in `app/stores/` are auto-imported (`useSidebarStore()`), as are `defineStore` and `storeToRefs`
 
