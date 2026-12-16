@@ -59,7 +59,7 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@dotenvx/dotenvx": "^1.71.0",
+    "@dotenvx/dotenvx": "^2.38.2",
     "@lhci/cli": "^0.15.1",
     "@nuxt/devtools": "^3.4.4",
     "@nuxt/eslint": "^1.15.2",
