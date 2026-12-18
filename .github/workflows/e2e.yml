@@ -61,7 +61,7 @@ jobs:
           echo "BETTER_AUTH_SECRET=$secret" >> "$GITHUB_ENV"
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Full history so the selector can diff the PR's merge base against its head.
           fetch-depth: 0
@@ -77,11 +77,11 @@ jobs:
 
       - name: Install pnpm
         if: steps.select.outputs.is_required == 'true'
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install Node.js
         if: steps.select.outputs.is_required == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -126,7 +126,7 @@ jobs:
 
       - name: Upload Playwright report
         if: always() && steps.select.outputs.is_required == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/

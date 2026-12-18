@@ -40,12 +40,12 @@ jobs:
       NEON_PARENT_BRANCH: ${{ vars.NEON_PARENT_BRANCH }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # This job runs on Node built-ins only, so it installs no dependencies. Asking setup-node
       # to cache pnpm here fails the job on a store path that is never created.
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
